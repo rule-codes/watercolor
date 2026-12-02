@@ -215,6 +215,31 @@ extension Watercolor.Sheet {
         lights.append(cut)
     }
 
+    /// Cuts out all pigment and ink passes inside the closed polygons `outlines` taken together, by `strength`: 1
+    /// leaves bare paper, less leaves that share of what was there, and where outlines overlap no more is cut than
+    /// where one lies. A strength that changes over time takes what is behind away smoothly.
+    public mutating func cutout(
+        all outlines: [[Picture.Plane.Point<2>]],
+        strength: Double = 1,
+        sampling: Watercolor.Contour.Sampling = .smooth
+    ) {
+        let share = Swift.min(1, strength)
+        guard share > 0 else { return }
+        let fills: [Picture.Element] = outlines.compactMap { control in
+            let points = sampling == .smooth ? Picture.Plane.Polyline.catmullRom(control, closure: .closed) : control
+            return Picture.Plane.Path.polygon(vertices: points).map { .fill($0, .solid(.white)) }
+        }
+        guard !fills.isEmpty else { return }
+        cuts.append(.layer(Picture.Layer(Picture(fills), opacity: Float(share))))
+        let cut = Picture.Element.layer(Picture.Layer(Picture(fills), opacity: Float(share), operator: .destinationOut))
+        settle()
+        back.append(cut)
+        front.append(cut)
+        ink.append(cut)
+        faint.append(cut)
+        lights.append(cut)
+    }
+
     /// Paints a part of a figure, `size` pixels to its unit: what is under it cut away where `cut`, a wash on the
     /// front plane, and its outline in ink of `pen` width, none at 0.
     public mutating func part(
