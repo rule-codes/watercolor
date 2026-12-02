@@ -160,6 +160,24 @@ extension `Painting Tests` {
         #expect(!painted(at: 1.5).reserves.isEmpty)
         #expect(!painted(at: 1.5).back.isEmpty)
     }
+
+    @Test
+    func `a glow run in wet comes in with its wash and drains with it`() {
+        let centre = Picture.Plane.Point<2>([40, 40])
+        var drop = Watercolor.Wet.Drop(centre, rx: 60, ry: 60, start: 1, span: 1)
+        drop.sink = 4
+        drop.drain = 1
+        func painted(at clock: Rational) -> Watercolor.Sheet {
+            var sheet = Self.sheet
+            sheet.plane(.translation(x: 0, y: 0), wet: Watercolor.Wet([drop], seed: Threefry.Key(seed: 1), clock: clock)) {
+                $0.shine(centre, Picture.Color(hex: 0xFFE0A0), radius: 20, core: 0.5)
+            }
+            return sheet
+        }
+        #expect(painted(at: 0.5).glows.isEmpty)
+        #expect(painted(at: 5.5).glows.isEmpty)
+        #expect(!painted(at: 1.5).glows.isEmpty)
+    }
 }
 
 extension `Painting Tests` {

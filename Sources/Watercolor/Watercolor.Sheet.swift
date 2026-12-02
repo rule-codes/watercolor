@@ -486,7 +486,7 @@ extension Watercolor.Sheet {
         (self.texture, self.kept) = held
         back = Self.held(back, from: marks.0, camera, wet)
         front = Self.held(front, from: marks.1, camera, wet)
-        glows = Self.held(glows, from: marks.2, camera, nil)
+        glows = Self.held(glows, from: marks.2, camera, wet, tone: .light)
         lifts = Self.held(lifts, from: marks.3, camera, wet?.behind(by: Self.behind), tone: .light)
         lights = Self.held(lights, from: marks.4, camera, wet, tone: .light)
         reserves = Self.held(reserves, from: marks.7, camera, wet, tone: .light)

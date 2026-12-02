@@ -42,7 +42,7 @@ extension Picture {
         painting.append(.layer(Picture.Layer(Picture(back), blend: .multiply)))
 
         var glows = sheet.glows
-        glows.append(mask(grow: 1.2, soft: 30))
+        glows.append(mask())
         painting.append(.layer(Picture.Layer(Picture(glows), opacity: Float(shown))))
 
         var front = sheet.front
@@ -104,9 +104,9 @@ extension Picture {
                 Picture.Layer(
                     Picture(elements),
                     effects: [
-                        .grain(.init(seed: vignette.seed.derived(99), amount: 0.035, size: 1.3)),
-                        .grain(.init(seed: vignette.seed.derived(98), amount: 0.022, size: 4.5)),
-                        .grain(.init(seed: vignette.seed.derived(97), amount: 0.01, size: 17)),
+                        .grain(.init(seed: Watercolor.Paper.grain.derived(99), amount: 0.035, size: 1.3)),
+                        .grain(.init(seed: Watercolor.Paper.grain.derived(98), amount: 0.022, size: 4.5)),
+                        .grain(.init(seed: Watercolor.Paper.grain.derived(97), amount: 0.01, size: 17)),
                     ]
                 )
             )

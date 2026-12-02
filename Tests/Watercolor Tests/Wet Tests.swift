@@ -79,4 +79,18 @@ struct `Wet Tests` {
         }
         #expect(drawn() == drawn())
     }
+
+    @Test
+    func `the paper's grain is the same under every scene's vignette`() {
+        let medium = Watercolor.Medium(paper: .white, ink: .black, glow: [.white, .white, .white])
+        let paper = Watercolor.Paper(width: 640, height: 480, medium: medium)
+        func grain(_ seed: Threefry.Key) -> [Picture.Effect] {
+            let vignette = Watercolor.Vignette(center: Picture.Plane.Point<2>([320, 240]), rx: 200, ry: 150, seed: seed)
+            let picture = Picture(Watercolor.Sheet(seed: Threefry.Key(seed: 3), paper: paper), vignette: vignette)
+            guard case .layer(let layer) = picture.elements.first else { return [] }
+            return layer.effects
+        }
+        #expect(!grain(Threefry.Key(seed: 2)).isEmpty)
+        #expect(grain(Threefry.Key(seed: 2)) == grain(Threefry.Key(seed: 5)))
+    }
 }

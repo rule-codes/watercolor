@@ -20,6 +20,9 @@ extension Watercolor {
 
 extension Watercolor.Paper {
 
+    /// The seed of the paper's grain: the same for every sheet, so that the grain holds still across cuts.
+    public static let grain = Threefry.Key(seed: 12)
+
     /// The base paper tone and warm paper-wash falloffs across the sheet.
     public func sheet() -> [Picture.Element] {
         let corners: [Picture.Plane.Point<2>] = [
