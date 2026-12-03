@@ -24,6 +24,9 @@ extension Watercolor {
         public var glows: [Picture.Element] = []
         public var ink: [Picture.Element] = []
         public var faint: [Picture.Element] = []
+        /// The ink of the planes that last: it shows at the strength its plane gave it, whatever the ink of the
+        /// rest of the sheet shows at.
+        public var lasting: (ink: [Picture.Element], faint: [Picture.Element]) = ([], [])
         public var cuts: [Picture.Element] = []
         public var seed: Threefry.Key
         public var chance: Threefry.Generator
@@ -465,11 +468,18 @@ extension Watercolor.Sheet {
         (seed, chance, pen) = held
     }
 
-    /// Groups everything drawn inside `body` under `camera`, optional `wet` bleed, and `texture` scale.
+    /// Groups everything drawn inside `body` under `camera`, optional `wet` bleed, and `texture` scale. Its lines
+    /// show where its wet has spread and go where it has sunk, as its washes do, so that no line stands without
+    /// its wash.
+    ///
+    /// A plane that is `lasting` is shown whole at that strength, washes and lines alike, and its lines keep it
+    /// whatever the ink of the rest of the sheet shows at: what stays while the rest leaves. Its lines lie over
+    /// all others, and a plane painted after it does not cut them.
     public mutating func plane(
         _ camera: Picture.Transform,
         wet: Watercolor.Wet? = nil,
         texture: Double = 1,
+        lasting: Double? = nil,
         _ body: (inout Self) -> Void
     ) {
         settle()
@@ -484,21 +494,28 @@ extension Watercolor.Sheet {
         body(&self)
         settle()
         (self.texture, self.kept) = held
-        back = Self.held(back, from: marks.0, camera, wet)
-        front = Self.held(front, from: marks.1, camera, wet)
-        glows = Self.held(glows, from: marks.2, camera, wet, tone: .light)
-        lifts = Self.held(lifts, from: marks.3, camera, wet?.behind(by: Self.behind), tone: .light)
-        lights = Self.held(lights, from: marks.4, camera, wet, tone: .light)
-        reserves = Self.held(reserves, from: marks.7, camera, wet, tone: .light)
-        ink = Self.held(ink, from: marks.5, camera, nil)
-        faint = Self.held(faint, from: marks.6, camera, nil)
+        let shown = lasting ?? 1
+        back = Self.held(back, from: marks.0, camera, wet, shown: shown)
+        front = Self.held(front, from: marks.1, camera, wet, shown: shown)
+        glows = Self.held(glows, from: marks.2, camera, wet, tone: .light, shown: shown)
+        lifts = Self.held(lifts, from: marks.3, camera, wet?.behind(by: Self.behind), tone: .light, shown: shown)
+        lights = Self.held(lights, from: marks.4, camera, wet, tone: .light, shown: shown)
+        reserves = Self.held(reserves, from: marks.7, camera, wet, tone: .light, shown: shown)
+        ink = Self.held(ink, from: marks.5, camera, wet, tone: .light, shown: shown)
+        faint = Self.held(faint, from: marks.6, camera, wet, tone: .light, shown: shown)
+        if lasting != nil {
+            self.lasting.ink += ink[Swift.min(marks.5, ink.count)...]
+            self.lasting.faint += faint[Swift.min(marks.6, faint.count)...]
+            ink.removeSubrange(Swift.min(marks.5, ink.count)...)
+            faint.removeSubrange(Swift.min(marks.6, faint.count)...)
+        }
         guard cuts.count > cutting else { return }
         let fresh = Array(cuts[cutting...])
         cuts.removeSubrange(cutting...)
         let covered = wet.map { $0.soaked(fresh, tone: .light) } ?? fresh
-        guard !covered.isEmpty else { return }
+        guard !covered.isEmpty, shown > 0 else { return }
         let group = Picture.Group(Picture(covered), transform: camera)
-        let cut = Picture.Element.layer(Picture.Layer(Picture([.group(group)]), operator: .destinationOut))
+        let cut = Picture.Element.layer(Picture.Layer(Picture([.group(group)]), opacity: Float(Swift.min(shown, 1)), operator: .destinationOut))
         back.insert(cut, at: marks.0)
         front.insert(cut, at: marks.1)
         ink.insert(cut, at: marks.5)
@@ -511,13 +528,15 @@ extension Watercolor.Sheet {
         from mark: Int,
         _ camera: Picture.Transform,
         _ wet: Watercolor.Wet?,
-        tone: Watercolor.Wet.Tone = .pigment
+        tone: Watercolor.Wet.Tone = .pigment,
+        shown strength: Double = 1
     ) -> [Picture.Element] {
         guard list.count > mark else { return list }
         let fresh = Array(list[mark...])
         let shown = wet.map { $0.soaked(fresh, tone: tone) } ?? fresh
-        guard !shown.isEmpty else { return Array(list[..<mark]) }
-        return Array(list[..<mark]) + [.group(Picture.Group(Picture(shown), transform: camera))]
+        guard !shown.isEmpty, strength > 0 else { return Array(list[..<mark]) }
+        let group = Picture.Element.group(Picture.Group(Picture(shown), transform: camera))
+        return Array(list[..<mark]) + [strength < 1 ? .layer(Picture.Layer(Picture([group]), opacity: Float(strength))) : group]
     }
 }
 

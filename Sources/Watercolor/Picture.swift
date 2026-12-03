@@ -87,6 +87,27 @@ extension Picture {
             )
         }
 
+        // The ink of the planes that last, each at its own strength.
+        if !sheet.lasting.faint.isEmpty {
+            painting.append(
+                .layer(Picture.Layer(Picture(sheet.lasting.faint + [mask(grow: 1.0, soft: 6)]), effects: [.blur(.init(deviation: 0.55))], opacity: 0.75, blend: .multiply))
+            )
+        }
+        if !sheet.lasting.ink.isEmpty {
+            painting.append(
+                .layer(
+                    Picture.Layer(
+                        Picture(sheet.lasting.ink + [mask(grow: 1.0, soft: 6)]),
+                        effects: [
+                            .blur(.init(deviation: 0.35)),
+                            .grain(.init(seed: vignette.seed.derived(5), amount: 0.25, size: 1.2)),
+                        ],
+                        blend: .multiply
+                    )
+                )
+            )
+        }
+
         let page = nodes.sheets.value(for: .paper(paper)) {
             let rectangle = Picture.Plane.Rectangle(llx: .init(0), lly: .init(0), urx: .init(paper.width), ury: .init(paper.height))
             return .image(Picture(paper.sheet()), in: rectangle, scale: 1)

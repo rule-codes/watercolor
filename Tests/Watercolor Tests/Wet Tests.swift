@@ -35,6 +35,44 @@ struct `Wet Tests` {
     }
 
     @Test
+    func `a drop that sinks draws back all the way, and is still there shortly before it has gone`() {
+        let drop = Watercolor.Wet.Drop(Picture.Plane.Point<2>([0, 0]), rx: 1, ry: 1, start: 0, span: 1, sink: 3, drain: 1)
+        let radii = ([3.1, 3.3, 3.5, 3.7, 3.9, 4] as [Rational]).map { clock in
+            Watercolor.Wet([drop], seed: Threefry.Key(seed: 1), clock: clock).radius(drop)
+        }
+        #expect(zip(radii, radii.dropFirst()).allSatisfy { $0 > $1 })
+        #expect(radii[4] > 0.1)
+        #expect(radii[5] == 0)
+    }
+
+    @Test
+    func `a plane's lines show only where its wash has spread, and a lasting plane keeps its lines apart`() {
+        let medium = Watercolor.Medium(paper: .white, ink: .black, glow: [.white, .white, .white])
+        let paper = Watercolor.Paper(width: 640, height: 480, medium: medium)
+        let centre = Picture.Plane.Point<2>([100, 100])
+        func sheet(at clock: Rational, lasting: Double? = nil) -> Watercolor.Sheet {
+            var sheet = Watercolor.Sheet(seed: Threefry.Key(seed: 3), paper: paper)
+            let drop = Watercolor.Wet.Drop(centre, rx: 60, ry: 60, start: 1, span: 1)
+            let wet = Watercolor.Wet([drop], seed: Threefry.Key(seed: 4), clock: clock)
+            sheet.plane(Picture.Transform.translation(x: 0, y: 0), wet: wet, lasting: lasting) { sheet in
+                sheet.wash(Picture.Plane.Ellipse.points(center: centre, rx: 60, ry: 40), .black, 0.5)
+                sheet.line([Picture.Plane.Point<2>([10, 10]), Picture.Plane.Point<2>([200, 40])])
+            }
+            return sheet
+        }
+        // Before its wash has begun, a plane has neither wash nor line.
+        #expect(sheet(at: 0.5).back.isEmpty && sheet(at: 0.5).ink.isEmpty)
+        // While it spreads, the line is held under the wash's own mask, and is no longer the bare line.
+        #expect(sheet(at: 1.5).ink.count == 1 && sheet(at: 1.5).ink != sheet(at: 3).ink)
+        #expect(sheet(at: 3).ink.count == 1 && sheet(at: 3).lasting.ink.isEmpty)
+        // A lasting plane's lines are kept apart from the sheet's, and at no strength there is nothing of it.
+        let lasting = sheet(at: 3, lasting: 1)
+        #expect(lasting.ink.isEmpty && lasting.lasting.ink == sheet(at: 3).ink && lasting.back == sheet(at: 3).back)
+        let gone = sheet(at: 3, lasting: 0)
+        #expect(gone.ink.isEmpty && gone.lasting.ink.isEmpty && gone.back.isEmpty)
+    }
+
+    @Test
     func `a pen draws a line on over its length and holds it drawn`() {
         var pen = Watercolor.Pen(clock: 0.05)
         #expect(pen.drawn(100) < 1)

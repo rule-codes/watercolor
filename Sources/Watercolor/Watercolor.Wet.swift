@@ -27,6 +27,9 @@ extension Watercolor.Wet {
     public static let harmonics = 12
     public static let held = 1.3
     public static let soak = Easing<Double>.bezier(0.1, 0.55, 0.35, 1)
+    /// How a drop draws back as it sinks: slowly at first, and still drawing back as it goes, so that it is gone
+    /// when its draining ends and not long before.
+    public static let ebb = Easing<Double>.bezier(0.4, 0, 0.8, 0.75)
 
     /// Progress of `drop` spreading outward, in `0...1`.
     public func spread(_ drop: Drop) -> Double {
@@ -48,7 +51,7 @@ extension Watercolor.Wet {
         let grown = Self.soak.progress(growth, 1) * Self.reach
         let receding = sunk(drop)
         guard receding > 0 else { return grown }
-        return Swift.min(grown, Self.held * (1 - Easing<Double>.glide.progress(receding, 1)))
+        return Swift.min(grown, Self.held * (1 - Self.ebb.progress(receding, 1)))
     }
 
     /// Whether every drop has finished spreading and has not begun draining.
