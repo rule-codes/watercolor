@@ -23,6 +23,30 @@ extension Watercolor.Paper {
     /// The seed of the paper's grain: the same for every sheet, so that the grain holds still across cuts.
     public static let grain = Threefry.Key(seed: 12)
 
+    /// The paper's tooth: grains of three sizes, each with the key its cells are drawn from, how much lighter or
+    /// darker a cell is on bare paper, and how wide a cell is.
+    public static let tooth: [(key: Threefry.Key, amount: Double, size: Double)] = [
+        (grain.derived(99), 0.035, 1.3),
+        (grain.derived(98), 0.022, 4.5),
+        (grain.derived(97), 0.01, 17),
+    ]
+
+    /// How many times as strong the tooth shows in pigment as on bare paper, for each of its grains: pigment
+    /// sinks into the paper's valleys and lies thin on its hills, most in the middle grain, which is the one a
+    /// small picture still shows.
+    public static let settling = [2.6, 3.4, 2.0]
+
+    /// The grain of the bare paper, laid over the whole finished sheet.
+    public static var bare: [Picture.Effect] {
+        tooth.map { .grain(.init(seed: $0.key, amount: $0.amount, size: $0.size)) }
+    }
+
+    /// The grain of pigment: the paper's own cells again, stronger, for a layer of washes. A grain changes a
+    /// pixel by its alpha, so it shows by how much pigment lies there and not at all where none does.
+    public static var settled: [Picture.Effect] {
+        zip(tooth, settling).map { .grain(.init(seed: $0.key, amount: $0.amount * $1, size: $0.size)) }
+    }
+
     /// The base paper tone and warm paper-wash falloffs across the sheet.
     public func sheet() -> [Picture.Element] {
         let corners: [Picture.Plane.Point<2>] = [

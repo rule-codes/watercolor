@@ -30,6 +30,25 @@ extension Watercolor {
 
 extension Watercolor.Wash {
 
+    /// How readily a pigment of `tint` gathers into grains as it dries, about 1 for a middling one: a dark or a
+    /// blue pigment is heavy and settles, a light or a yellow one stays where the water left it.
+    public static func settling(of tint: Picture.Color) -> Double {
+        let (red, green, blue) = (Double(tint.red), Double(tint.green), Double(tint.blue))
+        let light = Swift.min(Swift.max(0.2126 * red + 0.7152 * green + 0.0722 * blue, 0), 1)
+        return 0.4 + 1.2 * (1 - light) + 0.8 * Swift.max(blue - red, 0)
+    }
+
+    /// How strongly this wash is grained: what was asked of it, by how its pigment settles.
+    public var granulation: Double { granulate * Self.settling(of: tint) }
+
+    /// How strong the fine line is that the wash dried with at its edge, as a share of its own strength: by how
+    /// much it pools, and less the softer it was laid, none from a blur of 3 on. A wash laid crisp has that
+    /// line in its pool already.
+    public static func tide(pool: Double, blur: Double) -> Double {
+        guard pool > 0, blur > 0.8 else { return 0 }
+        return 0.9 * pool * Swift.min(Swift.max((3 - blur) / 2, 0), 1)
+    }
+
     /// The wash as a picture's element: a layer multiplied onto what is behind it, painted directly, or, kept, an
     /// image of itself in its own space; nil for an outline with no area.
     public var element: Picture.Element? {
@@ -116,14 +135,31 @@ extension Watercolor.Wash {
             )
         }
         content.append(.layer(Picture.Layer([.fill(shape, .solid(.white))], operator: .destinationIn)))
-        let effects: [Picture.Effect] = [
-            .grain(.init(seed: key.derived(1), amount: 0.2 * granulate, size: 2.5 * texture)),
-            .grain(.init(seed: key.derived(2), amount: 0.14 * granulate, size: 8 * texture)),
+        let grained: [Picture.Effect] = [
+            .grain(.init(seed: key.derived(1), amount: 0.2 * granulation, size: 2.5 * texture)),
+            .grain(.init(seed: key.derived(2), amount: 0.14 * granulation, size: 8 * texture)),
             .blur(.init(deviation: blur)),
-            .displacement(.init(seed: key, frequency: 0.05 / texture, amplitude: 1.8 * texture)),
         ]
+        // The tide line lies over the softened wash and is not softened with it: a wash laid soft still dried
+        // with a fine dark line at its edge, and the softer it was laid the fainter that line.
+        let tide = Self.tide(pool: pool, blur: blur)
+        var whole: [Picture.Element] = [.layer(Picture.Layer(Picture(content), effects: grained))]
+        if tide > 0 {
+            whole.append(
+                .layer(
+                    Picture.Layer(
+                        [
+                            .stroke(shape, .solid(tint.with(alpha: Float(Swift.min(1, alpha * tide)))), width: 2.6, join: .round, cap: .round),
+                            .layer(Picture.Layer([.fill(shape, .solid(.white))], operator: .destinationIn)),
+                        ],
+                        effects: [.blur(.init(deviation: 0.6))]
+                    )
+                )
+            )
+        }
+        let effects: [Picture.Effect] = [.displacement(.init(seed: key, frequency: 0.05 / texture, amplitude: 1.8 * texture))]
         guard let kept, let box = shape.boundingBox else {
-            return .layer(Picture.Layer(Picture(content), effects: effects, blend: .multiply))
+            return .layer(Picture.Layer(Picture(whole), effects: effects, blend: .multiply))
         }
         let reach = 4 + 3 * blur + 6 * texture + 2 / kept
         let rectangle = Picture.Plane.Rectangle(
@@ -132,7 +168,7 @@ extension Watercolor.Wash {
             urx: .init(box.urx.underlying + reach),
             ury: .init(box.ury.underlying + reach)
         )
-        let own = Picture([.layer(Picture.Layer(Picture(content), effects: effects))])
+        let own = Picture([.layer(Picture.Layer(Picture(whole), effects: effects))])
         return .layer(Picture.Layer([.image(own, in: rectangle, scale: kept)], blend: .multiply))
     }
 }

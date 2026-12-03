@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
         .package(url: "https://github.com/rule-codes/hash-table", branch: "main"),
+        .package(url: "https://github.com/rule-codes/raster", branch: "main"),
     ],
     targets: [
         .target(
@@ -45,6 +46,8 @@ let package = Package(
                 .target(name: "Watercolor"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Picture", package: "picture"),
+                .product(name: "Picture CPU", package: "picture"),
+                .product(name: "Raster", package: "raster"),
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Threefry", package: "threefry"),
             ]

@@ -6,5 +6,7 @@ extension Watercolor.Vignette {
         var grow: Double
         var soft: Double
         var paper: Watercolor.Paper
+        /// Whether it is the vignette's rim and not the whole of it.
+        var rim = false
     }
 }

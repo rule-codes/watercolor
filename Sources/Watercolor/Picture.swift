@@ -21,15 +21,25 @@ extension Picture {
         sheet.settle()
         let nodes = sheet.nodes
         let paper = sheet.paper
-        /// A vignette mask: an image of it, made once.
-        func mask(grow: Double = 1, soft: Double = 7) -> Picture.Element {
-            nodes.sheets.value(for: .mask(Watercolor.Vignette.Mask(vignette: vignette, grow: grow, soft: soft, paper: paper))) {
-                guard case .layer(var layer) = vignette.mask(grow: grow, soft: soft) else { return vignette.mask(grow: grow, soft: soft) }
-                layer.operator = .sourceOver
+        /// A sheet-sized image of what a vignette leaves, made once, to cut a layer down to.
+        func kept(_ key: Watercolor.Vignette.Mask, _ make: () -> Picture) -> Picture.Element {
+            nodes.sheets.value(for: .mask(key)) {
                 let (across, down) = (paper.width / 4, paper.height / 4)
                 let rectangle = Picture.Plane.Rectangle(llx: .init(-across), lly: .init(-down), urx: .init(paper.width + across), ury: .init(paper.height + down))
-                return .layer(Picture.Layer([.image(Picture([.layer(layer)]), in: rectangle, scale: 1)], operator: .destinationIn))
+                return .layer(Picture.Layer([.image(make(), in: rectangle, scale: 1)], operator: .destinationIn))
             }.value
+        }
+        /// A vignette mask.
+        func mask(grow: Double = 1, soft: Double = 7) -> Picture.Element {
+            kept(Watercolor.Vignette.Mask(vignette: vignette, grow: grow, soft: soft, paper: paper)) {
+                guard case .layer(var layer) = vignette.mask(grow: grow, soft: soft) else { return Picture([]) }
+                layer.operator = .sourceOver
+                return Picture([.layer(layer)])
+            }
+        }
+        /// The rim of the vignette, where the washes it cuts pooled.
+        func rim() -> Picture.Element {
+            kept(Watercolor.Vignette.Mask(vignette: vignette, grow: 1, soft: Watercolor.Vignette.edge, paper: paper, rim: true)) { vignette.rim() }
         }
         var painting: [Picture.Element] = []
 
@@ -38,8 +48,12 @@ extension Picture {
         if !lifted.isEmpty {
             back.append(.layer(Picture.Layer(Picture(lifted), operator: .destinationOut)))
         }
-        back.append(mask())
-        painting.append(.layer(Picture.Layer(Picture(back), blend: .multiply)))
+        // The washes of the back plane, cut at the vignette's edge, their pigment settled in the paper's grain; and
+        // once more along the inside of that edge, where they pooled and dried darker.
+        painting.append(.layer(Picture.Layer(Picture(back + [mask(soft: Watercolor.Vignette.edge)]), effects: Watercolor.Paper.settled, blend: .multiply)))
+        if !sheet.back.isEmpty {
+            painting.append(.layer(Picture.Layer(Picture(back + [rim()]), blend: .multiply)))
+        }
 
         var glows = sheet.glows
         glows.append(mask())
@@ -47,7 +61,7 @@ extension Picture {
 
         var front = sheet.front
         front.append(mask(grow: 1.1, soft: 8))
-        painting.append(.layer(Picture.Layer(Picture(front), blend: .multiply)))
+        painting.append(.layer(Picture.Layer(Picture(front), effects: Watercolor.Paper.settled, blend: .multiply)))
 
         var lights = sheet.lights
         lights.append(mask(grow: 1, soft: 6))
@@ -124,11 +138,7 @@ extension Picture {
             .layer(
                 Picture.Layer(
                     Picture(elements),
-                    effects: [
-                        .grain(.init(seed: Watercolor.Paper.grain.derived(99), amount: 0.035, size: 1.3)),
-                        .grain(.init(seed: Watercolor.Paper.grain.derived(98), amount: 0.022, size: 4.5)),
-                        .grain(.init(seed: Watercolor.Paper.grain.derived(97), amount: 0.01, size: 17)),
-                    ]
+                    effects: Watercolor.Paper.bare
                 )
             )
         ]
