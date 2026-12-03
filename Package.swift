@@ -19,7 +19,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
         .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
-        .package(url: "https://github.com/rule-codes/hash-table", branch: "main"),
+        .package(url: "https://github.com/rule-codes/hash", branch: "main"),
         .package(url: "https://github.com/rule-codes/raster", branch: "main"),
     ],
     targets: [
@@ -30,7 +30,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Easing", package: "easing"),
                 .product(name: "Geometry", package: "geometry"),
-                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(name: "Hash", package: "hash"),
                 .product(name: "Noise", package: "noise"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Ordinal", package: "ordinal"),

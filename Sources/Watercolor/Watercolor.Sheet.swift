@@ -2,7 +2,7 @@ import Cache
 public import Cardinal
 import Easing
 public import Geometry
-import Hash_Table_Primitive
+import Hash
 import Noise
 import Numeric
 public import Picture
