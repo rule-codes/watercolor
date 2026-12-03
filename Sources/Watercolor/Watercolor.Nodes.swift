@@ -1,4 +1,5 @@
 import Cache
+import Cardinal
 import Picture
 
 extension Watercolor {
@@ -24,7 +25,7 @@ extension Watercolor.Nodes {
     /// How often a painting was found and how often one was painted.
     public var counted: (found: Int, made: Int) {
         let counted = paintings.counted
-        return (counted.found, counted.made)
+        return (Int(clamping: counted.found), Int(clamping: counted.made))
     }
 }
 
