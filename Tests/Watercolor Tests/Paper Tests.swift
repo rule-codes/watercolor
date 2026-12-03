@@ -84,6 +84,8 @@ struct `Paper Tests` {
         #expect(settling(Picture.Color(hex: 0x9DB4C8)) > settling(Picture.Color(hex: 0xE9CF98)))
         #expect(settling(Picture.Color(hex: 0x5E544C)) > settling(Picture.Color(hex: 0xD9C7A2)))
         #expect(settling(Picture.Color(hex: 0xFFFFFF)) > 0)
+        #expect(settling(Picture.Color(hex: 0x2B3040)) < settling(Picture.Color(hex: 0x7E93AA)))
+        #expect(settling(Picture.Color(hex: 0x000000)) > 0)
     }
 }
 

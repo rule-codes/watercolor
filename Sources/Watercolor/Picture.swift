@@ -8,7 +8,9 @@ extension Picture {
     ///
     /// With `paper` false the painting is composited over nothing: the picture is transparent where the paint is,
     /// for a painting shown on a ground of its viewer's own, as a mark is on a page. Its washes then keep their own
-    /// colour, where on paper they darken the paper's.
+    /// colour, where on paper they darken the paper's. The washes of the back plane are cut at the vignette's
+    /// edge, their pigment settled in the paper's grain, and once more along the inside of that edge, where they
+    /// pooled and dried darker. The ink of the planes that last is laid each at its own strength.
     public init(
         _ sheet: Watercolor.Sheet,
         vignette: Watercolor.Vignette,
@@ -48,8 +50,6 @@ extension Picture {
         if !lifted.isEmpty {
             back.append(.layer(Picture.Layer(Picture(lifted), operator: .destinationOut)))
         }
-        // The washes of the back plane, cut at the vignette's edge, their pigment settled in the paper's grain; and
-        // once more along the inside of that edge, where they pooled and dried darker.
         painting.append(.layer(Picture.Layer(Picture(back + [mask(soft: Watercolor.Vignette.edge)]), effects: Watercolor.Paper.settled, blend: .multiply)))
         if !sheet.back.isEmpty {
             painting.append(.layer(Picture.Layer(Picture(back + [rim()]), blend: .multiply)))
@@ -101,7 +101,6 @@ extension Picture {
             )
         }
 
-        // The ink of the planes that last, each at its own strength.
         if !sheet.lasting.faint.isEmpty {
             painting.append(
                 .layer(Picture.Layer(Picture(sheet.lasting.faint + [mask(grow: 1.0, soft: 6)]), effects: [.blur(.init(deviation: 0.55))], opacity: 0.75, blend: .multiply))
