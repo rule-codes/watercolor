@@ -29,7 +29,10 @@ extension Watercolor.Pen {
 
     /// How long the pen takes over a stroke of `length`, in seconds.
     func span(_ length: Double) -> Rational {
-        let seconds = (try? Rational(exactly: length / speed).rounded(denominator: 1000)) ?? 0.9
+        var seconds: Rational = 0.9
+        do throws(Rational.Error) {
+            seconds = try Rational(exactly: length / speed).rounded(denominator: 1000)
+        } catch {}
         return Swift.min(Swift.max(seconds, 0.14), 0.9)
     }
 }

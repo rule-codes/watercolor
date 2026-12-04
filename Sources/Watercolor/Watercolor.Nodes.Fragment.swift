@@ -20,13 +20,14 @@ extension Watercolor.Nodes {
         let chance: Threefry.Generator
         let pen: Watercolor.Pen
         let asked: [Watercolor.Pen.Asked]
-        let others: [any Watercolor.Question]
+        /// Whether the frame in scope answers each other question the painting asked as its own frame did.
+        let others: [@Sendable () -> Bool]
         /// The clock from which every line is drawn whole, where each was when it was painted.
         let whole: Rational?
         /// The clock up to which no line is begun, where none was when it was painted.
         let unbegun: Rational?
 
-        init(_ sheet: Watercolor.Sheet, from marks: Marks, asked: [Watercolor.Pen.Asked], others: [any Watercolor.Question]) {
+        init(_ sheet: Watercolor.Sheet, from marks: Marks, asked: [Watercolor.Pen.Asked], others: [@Sendable () -> Bool]) {
             self.back = Array(sheet.back[marks.back...])
             self.lifts = Array(sheet.lifts[marks.lifts...])
             self.reserves = Array(sheet.reserves[marks.reserves...])
@@ -57,6 +58,6 @@ extension Watercolor.Nodes.Fragment {
         } else {
             guard asked.isEmpty else { return false }
         }
-        return others.allSatisfy(\.holds)
+        return others.allSatisfy { $0() }
     }
 }
