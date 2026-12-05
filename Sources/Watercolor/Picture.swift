@@ -6,7 +6,7 @@ extension Picture {
 
     /// Composites a watercolor `sheet` over its paper under `vignette`, optional `placed` transform, and `over` elements.
     ///
-    /// With `paper` false the painting is composited over nothing: the picture is transparent where the paint is,
+    /// With `paper` `.omitted` the painting is composited over nothing: the picture is transparent where the paint is,
     /// for a painting shown on a ground of its viewer's own, as a mark is on a page. Its washes then keep their own
     /// colour, where on paper they darken the paper's. The washes of the back plane are cut at the vignette's
     /// edge, their pigment settled in the paper's grain, and once more along the inside of that edge, where they
@@ -17,7 +17,7 @@ extension Picture {
         ink shown: Double = 1,
         placed: Picture.Transform? = nil,
         over: [Picture.Element] = [],
-        paper laid: Bool = true
+        paper laying: Watercolor.Paper.Laying = .laid
     ) {
         var sheet = sheet
         sheet.settle()
@@ -125,7 +125,7 @@ extension Picture {
             let rectangle = Picture.Plane.Rectangle(llx: .quantized(0), lly: .quantized(0), urx: .quantized(paper.width), ury: .quantized(paper.height))
             return .image(Picture(paper.sheet()), in: rectangle, scale: 1)
         }.value
-        var elements = laid ? [page] : []
+        var elements = laying == .laid ? [page] : []
         if let placed {
             elements.append(.group(Picture.Group(Picture(painting), transform: placed)))
         } else {
@@ -141,5 +141,20 @@ extension Picture {
                 )
             )
         ]
+    }
+}
+
+extension Picture {
+
+    @available(*, deprecated, message: "rewrite: Picture($0, vignette: $1, ink: $2, placed: $3, over: $4, paper: ($5) ? .laid : .omitted)")
+    public init(
+        _ sheet: Watercolor.Sheet,
+        vignette: Watercolor.Vignette,
+        ink shown: Double = 1,
+        placed: Picture.Transform? = nil,
+        over: [Picture.Element] = [],
+        paper laid: Bool
+    ) {
+        self.init(sheet, vignette: vignette, ink: shown, placed: placed, over: over, paper: laid ? .laid : .omitted)
     }
 }
