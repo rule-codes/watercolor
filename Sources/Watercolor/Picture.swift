@@ -27,7 +27,7 @@ extension Picture {
         func kept(_ key: Watercolor.Vignette.Mask, _ make: () -> Picture) -> Picture.Element {
             nodes.sheets.value(for: .mask(key)) {
                 let (across, down) = (paper.width / 4, paper.height / 4)
-                let rectangle = Picture.Plane.Rectangle(llx: .init(-across), lly: .init(-down), urx: .init(paper.width + across), ury: .init(paper.height + down))
+                let rectangle = Picture.Plane.Rectangle(llx: .quantized(-across), lly: .quantized(-down), urx: .quantized(paper.width + across), ury: .quantized(paper.height + down))
                 return .layer(Picture.Layer([.image(make(), in: rectangle, scale: 1)], operator: .destinationIn))
             }.value
         }
@@ -122,7 +122,7 @@ extension Picture {
         }
 
         let page = nodes.sheets.value(for: .paper(paper)) {
-            let rectangle = Picture.Plane.Rectangle(llx: .init(0), lly: .init(0), urx: .init(paper.width), ury: .init(paper.height))
+            let rectangle = Picture.Plane.Rectangle(llx: .quantized(0), lly: .quantized(0), urx: .quantized(paper.width), ury: .quantized(paper.height))
             return .image(Picture(paper.sheet()), in: rectangle, scale: 1)
         }.value
         var elements = laid ? [page] : []

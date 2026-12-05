@@ -170,10 +170,10 @@ extension Watercolor.Wash {
         }
         let reach = 4 + 3 * blur + 6 * texture + 2 / kept
         let rectangle = Picture.Plane.Rectangle(
-            llx: .init(box.llx.underlying - reach),
-            lly: .init(box.lly.underlying - reach),
-            urx: .init(box.urx.underlying + reach),
-            ury: .init(box.ury.underlying + reach)
+            llx: .quantized(box.llx.underlying - reach),
+            lly: .quantized(box.lly.underlying - reach),
+            urx: .quantized(box.urx.underlying + reach),
+            ury: .quantized(box.ury.underlying + reach)
         )
         let own = Picture([.layer(Picture.Layer(Picture(whole), effects: effects))])
         return .layer(Picture.Layer([.image(own, in: rectangle, scale: kept)], blend: .multiply))

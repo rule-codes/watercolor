@@ -417,10 +417,10 @@ extension Watercolor.Sheet {
         let image = nodes.runs.value(for: Watercolor.Nodes.Run(ids: open.ids, kept: kept)) {
             let pad = 2 / kept
             let rectangle = Picture.Plane.Rectangle(
-                llx: .init(open.box[0] - pad),
-                lly: .init(open.box[1] - pad),
-                urx: .init(open.box[2] + pad),
-                ury: .init(open.box[3] + pad)
+                llx: .quantized(open.box[0] - pad),
+                lly: .quantized(open.box[1] - pad),
+                urx: .quantized(open.box[2] + pad),
+                ury: .quantized(open.box[3] + pad)
             )
             return Picture.Element.image(Picture(Array(list[open.start..<end])), in: rectangle, scale: kept)
         }.value

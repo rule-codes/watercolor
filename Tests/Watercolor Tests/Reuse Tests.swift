@@ -150,7 +150,7 @@ struct `Reuse Tests` {
 
     @Test
     func `what faces the other way is mirrored, its tilt too`() {
-        let quarter = Radian<Double>(Double.pi / 2)
+        let quarter = Angle.Radian.Value<Double>(Double.pi / 2)
         func spot(facing: Double) -> Vector<2, Double> {
             Picture.Transform(at: Picture.Plane.Point<2>([10, 20]), scale: 2, facing: facing, turn: quarter).applied(to: Vector([3, 0]))
         }

@@ -35,7 +35,7 @@ extension Watercolor.Painting {
 
     /// This painting painted around the origin and put at `point`, `scale` times its size, tilted about it, and facing
     /// the other way for a `facing` of -1: a painting that faces the other way tilts the other way too.
-    public func placed(at point: Picture.Plane.Point<2>, scale: Double = 1, facing: Double = 1, tilt: Radian<Double> = .zero) -> Watercolor.Placed<Self> {
+    public func placed(at point: Picture.Plane.Point<2>, scale: Double = 1, facing: Double = 1, tilt: Angle.Radian.Value<Double> = .zero) -> Watercolor.Placed<Self> {
         placed(by: Picture.Transform(at: point, scale: scale, facing: facing, turn: tilt))
     }
 }
