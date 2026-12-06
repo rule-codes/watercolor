@@ -43,7 +43,7 @@ struct `Painting Tests` {
         var declared = Self.sheet
         declared.paint(Row(count: 3))
         var byHand = Self.sheet
-        [0.0, 10, 20].forEach { byHand.dot(Picture.Plane.Point<2>([$0, 10]), 2) }
+        for element in [0.0, 10, 20] { byHand.dot(Picture.Plane.Point<2>([element, 10]), 2) }
         byHand.dot(Picture.Plane.Point<2>([0, 0]), 1)
         #expect(declared.ink == byHand.ink)
         #expect(declared.ink.count == 4)

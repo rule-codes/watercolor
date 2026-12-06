@@ -108,7 +108,7 @@ extension Watercolor.Wash {
         let minY = ys.min() ?? 0
         let maxY = ys.max() ?? 0
         let span = Swift.max(maxX - minX, maxY - minY)
-        (0..<Int(bitPattern: blots)).forEach { _ in
+        for _ in (0..<Int(bitPattern: blots)) {
             let point = Picture.Plane.Point<2>([
                 random.value(in: minX...maxX),
                 random.value(in: minY...maxY),

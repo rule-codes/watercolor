@@ -142,7 +142,7 @@ struct `Reuse Tests` {
     @Test
     func `frames painted out of order on one table each get what a fresh sheet gives`() throws {
         let table = Watercolor.Nodes()
-        try (0..<48).forEach { place in
+        for place in (0..<48) {
             let clock = try Rational(numerator: place * 19 % 48 / 2, denominator: 12)
             #expect(Self.same(Self.painted(table, clock: clock), Self.painted(Watercolor.Nodes(), clock: clock)))
         }

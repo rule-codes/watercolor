@@ -43,7 +43,7 @@ extension Watercolor.Path {
         let plane: Watercolor.Plane = lift > 0 ? .front : .back
         sheet.wash(outline, tint, alpha * 0.85, on: plane, offset: 3, rag: 2, pool: 1.7, sampling: .linear, blots: 6)
         var random = Threefry.Generator(key: sheet.fresh())
-        (0..<3).forEach { _ in
+        for _ in (0..<3) {
             let start = Int(random.index(below: UInt64(Swift.max(1, points.count - 20))))
             let end = Swift.min(points.count, start + Swift.max(12, Int(Double(points.count) * random.value(in: 0.15...0.35))))
             let half = (end - start) / 2

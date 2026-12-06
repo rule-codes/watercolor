@@ -447,7 +447,7 @@ extension Watercolor.Sheet {
         guard total > 0 else { return }
         let span = Vector<2, Double>(x: end[0] - start[0], y: end[1] - start[1])
         let direction = Vector<2, Double>(x: Double.cos(angle), y: Double.sin(angle))
-        (0..<total).forEach { index in
+        for index in (0..<total) {
             let fraction = total == 1 ? 0.5 : Double(index) / Double(total - 1)
             let jitter = Vector<2, Double>(
                 x: chance.value(in: -spread.x...spread.x),
