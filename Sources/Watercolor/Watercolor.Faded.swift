@@ -2,7 +2,6 @@ import Picture
 
 extension Watercolor {
 
-    /// A painting shown in part: its marks at an opacity, none where barely shown.
     public struct Faded<Content: Watercolor.Painting>: Watercolor.Painting {
         public var content: Content
         public var shown: Double

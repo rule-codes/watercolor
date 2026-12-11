@@ -4,7 +4,6 @@ import Threefry
 
 extension Watercolor {
 
-    /// A path along a spine, wide at one end and narrow at the other, with worn bands and edges drawn in.
     public struct Path: Watercolor.Painting, Hashable {
         public var spine: [Picture.Plane.Point<2>]
         public var near: Double

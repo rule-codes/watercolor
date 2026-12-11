@@ -1,6 +1,5 @@
 extension Watercolor.Group {
 
-    /// Collects the paintings a body declares, with `if`, `switch` and `for`.
     @resultBuilder
     public enum Builder {
         public static func buildExpression(_ painting: some Watercolor.Painting) -> Watercolor.Group {

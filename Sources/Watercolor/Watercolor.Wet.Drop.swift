@@ -3,14 +3,12 @@ public import Rational
 
 extension Watercolor.Wet {
 
-    /// A single wet-on-wet drop spreading across the paper and optionally draining away.
     public struct Drop: Sendable, Hashable {
         public var center: Picture.Plane.Point<2>
         public var rx: Double
         public var ry: Double
         public var start: Rational?
         public var span: Rational
-        /// When the drop begins draining back into the paper, or `nil` if it stays wet.
         public var sink: Rational?
         public var drain: Rational
 

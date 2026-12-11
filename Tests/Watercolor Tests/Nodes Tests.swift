@@ -9,7 +9,6 @@ struct `Nodes Tests` {
         Picture.Plane.Point<2>([x, y])
     }
 
-    /// A small painting with washes, lines, a dot and a cut, painted on a sheet.
     static func painted(on nodes: Watercolor.Nodes = Watercolor.Nodes(), in plane: Bool = true) -> Watercolor.Sheet {
         var sheet = `Painting Tests`.sheet
         sheet.nodes = nodes

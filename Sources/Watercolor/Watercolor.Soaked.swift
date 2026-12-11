@@ -1,6 +1,5 @@
 extension Watercolor {
 
-    /// A painting run in wet: its marks appear where the wet has spread and go where it has sunk.
     public struct Soaked<Content: Watercolor.Painting> {
         public var content: Content
         public var wet: Watercolor.Wet
@@ -22,7 +21,6 @@ extension Watercolor.Soaked: Watercolor.Painting {
 
 extension Watercolor.Painting {
 
-    /// This painting run in `wet`.
     public func wet(_ wet: Watercolor.Wet) -> Watercolor.Soaked<Self> {
         Watercolor.Soaked(self, wet: wet)
     }

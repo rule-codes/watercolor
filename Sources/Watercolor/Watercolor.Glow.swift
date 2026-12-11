@@ -2,7 +2,6 @@ public import Picture
 
 extension Watercolor {
 
-    /// The medium's warm glow around a point.
     public struct Glow: Watercolor.Painting {
         public var at: Picture.Plane.Point<2>
         public var radius: Double

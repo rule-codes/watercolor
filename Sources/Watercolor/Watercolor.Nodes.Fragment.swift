@@ -4,8 +4,6 @@ import Threefry
 
 extension Watercolor.Nodes {
 
-    /// What a painting made: the marks it added to each pass, the sheet's state as it left it, and what it asked
-    /// of the frame with the answers it got.
     final class Fragment: Sendable {
         let back: [Picture.Element]
         let lifts: [Picture.Element]
@@ -20,11 +18,8 @@ extension Watercolor.Nodes {
         let chance: Threefry.Generator
         let pen: Watercolor.Pen
         let asked: [Watercolor.Pen.Asked]
-        /// Whether the frame in scope answers each other question the painting asked as its own frame did.
         let others: [@Sendable () -> Bool]
-        /// The clock from which every line is drawn whole, where each was when it was painted.
         let whole: Rational?
-        /// The clock up to which no line is begun, where none was when it was painted.
         let unbegun: Rational?
 
         init(_ sheet: Watercolor.Sheet, from marks: Marks, asked: [Watercolor.Pen.Asked], others: [@Sendable () -> Bool]) {
@@ -50,7 +45,6 @@ extension Watercolor.Nodes {
 
 extension Watercolor.Nodes.Fragment {
 
-    /// Whether a frame at the pen's `clock` answers everything the painting asked as the frame it was painted on did.
     func holds(at clock: Rational?) -> Bool {
         if let clock {
             let quick = whole.map { clock >= $0 } ?? false || unbegun.map { clock <= $0 } ?? false

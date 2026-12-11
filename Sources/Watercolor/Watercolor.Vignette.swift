@@ -3,7 +3,6 @@ public import Threefry
 
 extension Watercolor {
 
-    /// A soft, ragged watercolor vignette mask centered on the sheet.
     public struct Vignette: Sendable, Hashable {
         public var center: Picture.Plane.Point<2>
         public var rx: Double
@@ -21,7 +20,6 @@ extension Watercolor {
 
 extension Watercolor.Vignette {
 
-    /// Renders a destination-in mask scaled by `grow`, drawn in by `inset` all round, and softened by blur `soft`.
     public func mask(grow: Double = 1, soft: Double = 7, inset: Double = 0) -> Picture.Element {
         let blob = Picture.Rough.blob(
             center: center,
@@ -58,17 +56,10 @@ extension Watercolor.Vignette {
 
 extension Watercolor.Vignette {
 
-    /// How soft the edge is that the vignette cuts a painting's washes at: that of a wash that dried, not of a
-    /// spray.
     public static let edge = 3.0
 
-    /// The bands along the inside of the edge where a wash pooled as it dried: how far each reaches in, how soft
-    /// its inner side is, and its share of the pigment that lies there once more. A wide faint band and a fine
-    /// strong line at the very edge.
     public static let tide: [(reach: Double, soft: Double, share: Double)] = [(11, 5, 0.4), (3.2, 1.3, 0.75)]
 
-    /// The rim of the vignette as a picture: opaque where a wash that fills the vignette pooled at its edge and
-    /// dried darker, clear everywhere else. It lies wholly within `mask(grow:soft:)`.
     public func rim(grow: Double = 1, soft: Double = Self.edge) -> Picture {
         Picture(
             Self.tide.compactMap { band in

@@ -6,7 +6,6 @@ import Watercolor
 
 @Suite
 struct `Reuse Tests` {
-    /// A small figure: a cut, two washes, lines the pen draws in, a hatch that takes chances.
     struct Figure: Watercolor.Painting, Hashable {
         var x: Double
 
@@ -24,7 +23,6 @@ struct `Reuse Tests` {
         }
     }
 
-    /// A painting that asks the frame something a pen cannot answer.
     struct Asking: Watercolor.Painting, Hashable {
         func paint(on sheet: inout Watercolor.Sheet) {
             let value = Self.answer
@@ -65,7 +63,6 @@ struct `Reuse Tests` {
         return sheet
     }
 
-    /// Everything a painting leaves on a sheet: its marks on every pass and the state the next painting finds.
     static func same(_ one: Watercolor.Sheet, _ other: Watercolor.Sheet) -> Bool {
         one.back == other.back && one.lifts == other.lifts && one.reserves == other.reserves && one.front == other.front && one.lights == other.lights
             && one.glows == other.glows && one.ink == other.ink && one.faint == other.faint && one.cuts == other.cuts

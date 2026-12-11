@@ -4,13 +4,6 @@ import Threefry
 
 extension Picture {
 
-    /// Composites a watercolor `sheet` over its paper under `vignette`, optional `placed` transform, and `over` elements.
-    ///
-    /// With `paper` `.omitted` the painting is composited over nothing: the picture is transparent where the paint is,
-    /// for a painting shown on a ground of its viewer's own, as a mark is on a page. Its washes then keep their own
-    /// colour, where on paper they darken the paper's. The washes of the back plane are cut at the vignette's
-    /// edge, their pigment settled in the paper's grain, and once more along the inside of that edge, where they
-    /// pooled and dried darker. The ink of the planes that last is laid each at its own strength.
     public init(
         _ sheet: Watercolor.Sheet,
         vignette: Watercolor.Vignette,
@@ -23,7 +16,6 @@ extension Picture {
         sheet.settle()
         let nodes = sheet.nodes
         let paper = sheet.paper
-        /// A sheet-sized image of what a vignette leaves, made once, to cut a layer down to.
         func kept(_ key: Watercolor.Vignette.Mask, _ make: () -> Picture) -> Picture.Element {
             nodes.sheets.value(for: .mask(key)) {
                 let (across, down) = (paper.width / 4, paper.height / 4)
@@ -31,7 +23,6 @@ extension Picture {
                 return .layer(Picture.Layer([.image(make(), in: rectangle, scale: 1)], operator: .destinationIn))
             }.value
         }
-        /// A vignette mask.
         func mask(grow: Double = 1, soft: Double = 7) -> Picture.Element {
             kept(Watercolor.Vignette.Mask(vignette: vignette, grow: grow, soft: soft, paper: paper)) {
                 guard case .layer(var layer) = vignette.mask(grow: grow, soft: soft) else { return Picture([]) }
@@ -39,7 +30,6 @@ extension Picture {
                 return Picture([.layer(layer)])
             }
         }
-        /// The rim of the vignette, where the washes it cuts pooled.
         func rim() -> Picture.Element {
             kept(Watercolor.Vignette.Mask(vignette: vignette, grow: 1, soft: Watercolor.Vignette.edge, paper: paper, rim: true)) { vignette.rim() }
         }

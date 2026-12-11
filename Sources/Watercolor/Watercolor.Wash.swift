@@ -9,8 +9,6 @@ import Vector
 
 extension Watercolor {
 
-    /// Everything one wash is painted from: its outline, pigment and manner, the seed of its chances, the texture
-    /// of its plane and the pixels to a unit it is kept at. Equal washes paint the same element.
     public struct Wash: Sendable, Hashable {
         public var control: [Picture.Plane.Point<2>]
         public var tint: Picture.Color
@@ -30,10 +28,6 @@ extension Watercolor {
 
 extension Watercolor.Wash {
 
-    /// How readily a pigment of `tint` gathers into grains as it dries, about 1 for a middling one: a dark or a
-    /// blue pigment is heavy and settles, a light or a yellow one stays where the water left it. The darkness
-    /// counts up to a middling dark and less again beyond it: a wash as dark as a night sky is so full of
-    /// pigment that its grains close up, and a grain that kept growing with the dark would speckle it.
     public static func settling(of tint: Picture.Color) -> Double {
         let (red, green, blue) = (Double(tint.red), Double(tint.green), Double(tint.blue))
         let light = Swift.min(Swift.max(0.2126 * red + 0.7152 * green + 0.0722 * blue, 0), 1)
@@ -42,24 +36,15 @@ extension Watercolor.Wash {
         return 0.4 + heavy + 0.8 * Swift.max(blue - red, 0) * (1 - Swift.max(dark - Self.fullest, 0))
     }
 
-    /// The darkness at which a pigment grains most.
     static let fullest = 0.5
 
-    /// How strongly this wash is grained: what was asked of it, by how its pigment settles.
     public var granulation: Double { granulate * Self.settling(of: tint) }
 
-    /// How strong the fine line is that the wash dried with at its edge, as a share of its own strength: by how
-    /// much it pools, and less the softer it was laid, none from a blur of 3 on. A wash laid crisp has that
-    /// line in its pool already.
     public static func tide(pool: Double, blur: Double) -> Double {
         guard pool > 0, blur > 0.8 else { return 0 }
         return 0.9 * pool * Swift.min(Swift.max((3 - blur) / 2, 0), 1)
     }
 
-    /// The wash as a picture's element: a layer multiplied onto what is behind it, painted directly, or, kept, an
-    /// image of itself in its own space; nil for an outline with no area. The tide line lies over the softened
-    /// wash and is not softened with it: a wash laid soft still dried with a fine dark line at its edge, and the
-    /// softer it was laid the fainter that line.
     public var element: Picture.Element? {
         let key = seed
         var random = Threefry.Generator(key: key)

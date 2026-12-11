@@ -1,6 +1,5 @@
 extension Watercolor.Nodes {
 
-    /// A painting as a table's key: its type and its arguments.
     public struct Painted: Hashable {
         let value: AnyHashable
         let type: ObjectIdentifier

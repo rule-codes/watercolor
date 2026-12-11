@@ -9,8 +9,6 @@ import Vector
 
 extension Watercolor {
 
-    /// Everything one pen line is drawn from, but how far the pen has come: its path, width and manner, the seed
-    /// of its chances and the ink. Equal strokes are laid alike, and drawn whole they make the same pieces.
     public struct Stroke: Sendable, Hashable {
         public var control: [Picture.Plane.Point<2>]
         public var width: Double
@@ -21,13 +19,11 @@ extension Watercolor {
         public var alpha: Double
         public var seed: Threefry.Key
         public var ink: Picture.Color
-        /// A dot's radius, for a stroke that is a dot at its one control point; nil for a line.
         public var dot: Double?
     }
 }
 
 extension Watercolor.Stroke {
-    /// The stroke's path, laid: sampled, turned to start anywhere when closed, and wobbled three times.
     public var path: Path {
         let key = seed
         var random = Threefry.Generator(key: key)
@@ -46,17 +42,14 @@ extension Watercolor.Stroke {
         return Path(points: points, distances: distances, total: distances.last ?? 0, random: random)
     }
 
-    /// The stroke's path, laid; a dot's has no points.
     var laid: Path {
         dot == nil ? path : Path(points: [], distances: [], total: 1, random: Threefry.Generator(key: seed))
     }
 
-    /// The pieces of the stroke drawn whole along its laid path.
     func whole(along path: Path) -> [Piece] {
         dot == nil ? pieces(along: path, shown: 1) : (spot.map { [$0] } ?? [])
     }
 
-    /// The pieces of the stroke along its laid path with the pen `shown` of the way, from 0 to 1.
     public func pieces(along path: Path, shown: Double) -> [Piece] {
         let key = seed
         var random = path.random
@@ -138,7 +131,6 @@ extension Watercolor.Stroke {
         return pieces
     }
 
-    /// The one piece of a dot: a small wobbled ring, filled.
     public var spot: Piece? {
         guard let radius = dot, let center = control.first else { return nil }
         let key = seed

@@ -7,13 +7,11 @@ import Vector
 
 extension Watercolor {
 
-    /// How a contour is sampled into points, smoothly or along straight pieces.
     public enum Contour {}
 }
 
 extension Watercolor.Contour {
 
-    /// Samples `points` according to `sampling` and `closure` at spacing `step`.
     public static func sample(
         _ points: [Picture.Plane.Point<2>],
         sampling: Sampling = .smooth,

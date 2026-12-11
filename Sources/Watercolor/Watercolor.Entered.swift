@@ -2,7 +2,6 @@ public import Rational
 
 extension Watercolor {
 
-    /// A painting the pen starts on at an entry of its own.
     public struct Entered<Content: Watercolor.Painting> {
         public var content: Content
         public var entry: Watercolor.Pen.Entry
@@ -31,17 +30,14 @@ extension Watercolor.Entered: Watercolor.Painting {
 
 extension Watercolor.Painting {
 
-    /// This painting with the pen starting on it at `entry`.
     public func pen(_ entry: Watercolor.Pen.Entry) -> Watercolor.Entered<Self> {
         Watercolor.Entered(self, entry: entry)
     }
 
-    /// This painting with the pen starting on it at `seconds`.
     public func pen(_ seconds: Rational) -> Watercolor.Entered<Self> {
         pen(Watercolor.Pen.Entry(at: seconds))
     }
 
-    /// This painting drawn with `gap` between its lines and at `speed`, the pen's own where `nil`.
     public func pen(gap: Rational? = nil, speed: Double? = nil) -> Watercolor.Entered<Self> {
         pen(Watercolor.Pen.Entry(gap: gap, speed: speed))
     }

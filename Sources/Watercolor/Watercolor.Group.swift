@@ -1,6 +1,5 @@
 extension Watercolor {
 
-    /// Paintings painted one after another, as a result builder collects them.
     public struct Group {
         public var parts: [Watercolor.Node]
 

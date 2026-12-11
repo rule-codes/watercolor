@@ -60,12 +60,9 @@ struct `Wet Tests` {
             }
             return sheet
         }
-        // Before its wash has begun, a plane has neither wash nor line.
         #expect(sheet(at: 0.5).back.isEmpty && sheet(at: 0.5).ink.isEmpty)
-        // While it spreads, the line is held under the wash's own mask, and is no longer the bare line.
         #expect(sheet(at: 1.5).ink.count == 1 && sheet(at: 1.5).ink != sheet(at: 3).ink)
         #expect(sheet(at: 3).ink.count == 1 && sheet(at: 3).lasting.ink.isEmpty)
-        // A lasting plane's lines are kept apart from the sheet's, and at no strength there is nothing of it.
         let lasting = sheet(at: 3, lasting: 1)
         #expect(lasting.ink.isEmpty && lasting.lasting.ink == sheet(at: 3).ink && lasting.back == sheet(at: 3).back)
         let gone = sheet(at: 3, lasting: 0)

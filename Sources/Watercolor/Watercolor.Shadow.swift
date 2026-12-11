@@ -2,7 +2,6 @@ public import Picture
 
 extension Watercolor {
 
-    /// A soft shadow on the ground under something.
     public struct Shadow: Watercolor.Painting, Hashable {
         public var at: Picture.Plane.Point<2>
         public var rx: Double

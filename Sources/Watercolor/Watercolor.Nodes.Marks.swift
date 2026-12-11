@@ -1,6 +1,5 @@
 extension Watercolor.Nodes {
 
-    /// How many marks each pass of a sheet holds.
     struct Marks: Sendable, Hashable {
         var back: Int
         var lifts: Int

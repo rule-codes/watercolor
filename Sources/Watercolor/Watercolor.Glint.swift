@@ -2,7 +2,6 @@ public import Picture
 
 extension Watercolor {
 
-    /// A point of light on the lights pass.
     public struct Glint: Watercolor.Painting {
         public var at: Picture.Plane.Point<2>
         public var strength: Double

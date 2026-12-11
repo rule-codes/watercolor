@@ -1,8 +1,6 @@
 public import Picture
 
 extension Watercolor.Stroke {
-    /// One filled piece of a stroke: the pass it goes to, its element, and the box around it as left, top,
-    /// right, bottom.
     public struct Piece: Sendable {
         public let weight: Watercolor.Sheet.Weight
         public let element: Picture.Element

@@ -18,8 +18,6 @@ struct `Paper Tests` {
 
     static let vignette = Watercolor.Vignette(center: Picture.Plane.Point<2>([240, 160]), rx: 150, ry: 100, seed: Threefry.Key(seed: 5))
 
-    /// A flat wash over the whole sheet and beyond, without edge, blots or grain of its own, cut by the vignette
-    /// and drawn: how light each pixel is, row by row.
     static func drawn() throws -> [[Double]] {
         var sheet = Watercolor.Sheet(seed: Threefry.Key(seed: 1), paper: paper)
         let around = [(-60.0, -60.0), (540, -60), (540, 380), (-60, 380)].map { Picture.Plane.Point<2>([$0.0, $0.1]) }
@@ -33,7 +31,6 @@ struct `Paper Tests` {
         return (0..<height).map { Array(light[($0 * width)..<(($0 + 1) * width)]) }
     }
 
-    /// The mean of a block of pixels and how far they lie from it.
     static func spread(_ rows: [[Double]], x: Range<Int>, y: Range<Int>) -> (mean: Double, deviation: Double) {
         let values = y.flatMap { row in x.map { rows[row][$0] } }
         let mean = values.reduce(0, +) / Double(values.count)
@@ -44,11 +41,9 @@ struct `Paper Tests` {
     func `a wash cut by the vignette is darkest just inside its edge, and the paper beyond is bare`() throws {
         let rows = try Self.drawn()
         let middle = Self.spread(rows, x: 230..<250, y: 150..<170).mean
-        // Along the middle rows, from the middle to the right: the mean of each column of five pixels.
         let across = (240..<Self.width).map { x in Self.spread(rows, x: x..<(x + 1), y: 158..<163).mean }
         let darkest = try #require(across.indices.min { across[$0] < across[$1] })
         #expect(across[darkest] < middle - 0.04)
-        // The pool lies at the edge: a little way past the darkest column the wash has ended.
         let after = try #require(across[darkest...].firstIndex { $0 > 0.9 })
         #expect(after - darkest < 30)
         #expect(Self.spread(rows, x: 0..<20, y: 0..<20).mean > 0.93)
