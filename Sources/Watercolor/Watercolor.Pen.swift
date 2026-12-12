@@ -5,14 +5,19 @@ extension Watercolor {
 
     public struct Pen: Sendable, Hashable {
         public var clock: Rational?
-        public var at: Rational = .zero
-        public var gap: Rational = 0.04
+        public var at: Rational = Self.start
+        public var gap: Rational = Self.step
         public var speed: Double = 1300
 
         public init(clock: Rational? = nil) {
             self.clock = clock
         }
     }
+}
+
+extension Watercolor.Pen {
+    fileprivate static let start: Rational = .zero
+    fileprivate static let step: Rational = 0.04
 }
 
 extension Watercolor.Pen {
@@ -41,7 +46,5 @@ extension Watercolor.Pen {
         self.speed = speed
     }
 
-    public static var brisk: Self {
-        Self(gap: 0.004, speed: 2400)
-    }
+    public static let brisk = Self(gap: 0.004, speed: 2400)
 }
