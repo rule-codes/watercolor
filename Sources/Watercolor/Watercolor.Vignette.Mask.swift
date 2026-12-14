@@ -5,6 +5,6 @@ extension Watercolor.Vignette {
         var grow: Double
         var soft: Double
         var paper: Watercolor.Paper
-        var rim = false
+        var boundary = false
     }
 }

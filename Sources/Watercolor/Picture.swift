@@ -30,8 +30,8 @@ extension Picture {
                 return Picture([.layer(layer)])
             }
         }
-        func rim() -> Picture.Element {
-            kept(Watercolor.Vignette.Mask(vignette: vignette, grow: 1, soft: Watercolor.Vignette.edge, paper: paper, rim: true)) { vignette.rim() }
+        func boundary() -> Picture.Element {
+            kept(Watercolor.Vignette.Mask(vignette: vignette, grow: 1, soft: Watercolor.Vignette.edge, paper: paper, boundary: true)) { vignette.boundary() }
         }
         var painting: [Picture.Element] = []
 
@@ -42,7 +42,7 @@ extension Picture {
         }
         painting.append(.layer(Picture.Layer(Picture(back + [mask(soft: Watercolor.Vignette.edge)]), effects: Watercolor.Paper.settled, blend: .multiply)))
         if !sheet.back.isEmpty {
-            painting.append(.layer(Picture.Layer(Picture(back + [rim()]), blend: .multiply)))
+            painting.append(.layer(Picture.Layer(Picture(back + [boundary()]), blend: .multiply)))
         }
 
         var glows = sheet.glows
@@ -131,20 +131,5 @@ extension Picture {
                 )
             )
         ]
-    }
-}
-
-extension Picture {
-
-    @available(*, deprecated, message: "rewrite: Picture($0, vignette: $1, ink: $2, placed: $3, over: $4, paper: ($5) ? .laid : .omitted)")
-    public init(
-        _ sheet: Watercolor.Sheet,
-        vignette: Watercolor.Vignette,
-        ink shown: Double = 1,
-        placed: Picture.Transform? = nil,
-        over: [Picture.Element] = [],
-        paper laid: Bool
-    ) {
-        self.init(sheet, vignette: vignette, ink: shown, placed: placed, over: over, paper: laid ? .laid : .omitted)
     }
 }

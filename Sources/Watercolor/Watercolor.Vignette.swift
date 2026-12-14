@@ -60,7 +60,7 @@ extension Watercolor.Vignette {
 
     public static let tide: [(reach: Double, soft: Double, share: Double)] = [(11, 5, 0.4), (3.2, 1.3, 0.75)]
 
-    public func rim(grow: Double = 1, soft: Double = Self.edge) -> Picture {
+    public func boundary(grow: Double = 1, soft: Double = Self.edge) -> Picture {
         Picture(
             Self.tide.compactMap { band in
                 guard case .layer(var whole) = mask(grow: grow, soft: soft),
