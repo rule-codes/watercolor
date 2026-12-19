@@ -29,7 +29,7 @@ extension Watercolor.Vignette {
             seed: seed,
             count: 18
         )
-        let points = Picture.Plane.Polyline.catmullRom(blob, closure: .closed, step: 4)
+        let points = Picture.Plane.Polyline.spline(blob, closure: .closed, step: 4)
         let firstSeed = seed.derived(1)
         let secondSeed = seed.derived(2)
         let ragged = Picture.Rough.wobbled(

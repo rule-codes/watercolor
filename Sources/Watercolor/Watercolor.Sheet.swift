@@ -136,7 +136,7 @@ extension Watercolor.Sheet {
         on plane: Watercolor.Plane = .back,
         taper: Taper = .tapered
     ) {
-        let points = Picture.Plane.Polyline.catmullRom(control, closure: .open, step: 3)
+        let points = Picture.Plane.Polyline.spline(control, closure: .open, step: 3)
         let outline = Picture.Plane.Polyline.ribbon(points) { along, total in
             let clamped = Easing<Double>.clamped(along / Swift.max(total, 1), to: 0.05...0.95)
             return width / 2 * (taper == .tapered ? (0.55 + 0.45 * Double.sin(Double.pi * clamped)) : 1)
@@ -153,7 +153,7 @@ extension Watercolor.Sheet {
         strength: Double,
         sampling: Watercolor.Contour.Sampling = .linear
     ) {
-        let points = sampling == .smooth ? Picture.Plane.Polyline.catmullRom(control, closure: .closed) : control
+        let points = sampling == .smooth ? Picture.Plane.Polyline.spline(control, closure: .closed) : control
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return }
         reserves.append(.layer(Picture.Layer([.fill(shape, .solid(.white))], effects: [.blur(.init(deviation: 2))], opacity: Float(strength))))
     }
@@ -162,7 +162,7 @@ extension Watercolor.Sheet {
         _ control: [Picture.Plane.Point<2>],
         sampling: Watercolor.Contour.Sampling = .linear
     ) {
-        let points = sampling == .smooth ? Picture.Plane.Polyline.catmullRom(control, closure: .closed) : control
+        let points = sampling == .smooth ? Picture.Plane.Polyline.spline(control, closure: .closed) : control
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return }
         let cut = Picture.Element.layer(Picture.Layer([.fill(shape, .solid(.white))], operator: .destinationOut))
         settle()
@@ -177,7 +177,7 @@ extension Watercolor.Sheet {
         _ control: [Picture.Plane.Point<2>],
         sampling: Watercolor.Contour.Sampling = .smooth
     ) {
-        let points = sampling == .smooth ? Picture.Plane.Polyline.catmullRom(control, closure: .closed) : control
+        let points = sampling == .smooth ? Picture.Plane.Polyline.spline(control, closure: .closed) : control
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return }
         cuts.append(.fill(shape, .solid(.white)))
         let cut = Picture.Element.layer(Picture.Layer([.fill(shape, .solid(.white))], operator: .destinationOut))
@@ -197,7 +197,7 @@ extension Watercolor.Sheet {
         let share = Swift.min(1, strength)
         guard share > 0 else { return }
         let fills: [Picture.Element] = outlines.compactMap { control in
-            let points = sampling == .smooth ? Picture.Plane.Polyline.catmullRom(control, closure: .closed) : control
+            let points = sampling == .smooth ? Picture.Plane.Polyline.spline(control, closure: .closed) : control
             return Picture.Plane.Path.polygon(vertices: points).map { .fill($0, .solid(.white)) }
         }
         guard !fills.isEmpty else { return }

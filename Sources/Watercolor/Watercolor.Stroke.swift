@@ -136,7 +136,7 @@ extension Watercolor.Stroke {
         let key = seed
         let turn = Threefry.Draws(key: key, item: 1).unit(at: 0, as: Double.self) * 6
         let ring = Picture.Plane.Ellipse.points(center: center, rx: radius, ry: radius * 0.9, count: 7, turn: turn)
-        let smooth = Picture.Plane.Polyline.catmullRom(ring, closure: .closed, step: 0.5)
+        let smooth = Picture.Plane.Polyline.spline(ring, closure: .closed, step: 0.5)
         let points = Picture.Rough.wobbled(smooth, amplitude: radius * 0.15, wave: 3, seed: key)
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return nil }
         return Piece(weight: .ink, element: .fill(shape, .solid(ink.with(alpha: Float(alpha)))), points: points[...])

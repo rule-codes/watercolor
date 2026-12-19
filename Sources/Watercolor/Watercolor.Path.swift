@@ -27,7 +27,7 @@ extension Watercolor {
 
 extension Watercolor.Path {
     public func paint(on sheet: inout Watercolor.Sheet) {
-        let points = Picture.Plane.Polyline.catmullRom(spine, closure: .open, step: 4)
+        let points = Picture.Plane.Polyline.spline(spine, closure: .open, step: 4)
         let normals = Picture.Plane.Polyline.normals(of: points)
         let lengths = Picture.Plane.Polyline.lengths(of: points)
         let total = lengths.last ?? 1

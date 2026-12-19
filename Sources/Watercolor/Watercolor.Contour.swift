@@ -20,7 +20,7 @@ extension Watercolor.Contour {
     ) -> [Picture.Plane.Point<2>] {
         switch sampling {
         case .smooth:
-            return Picture.Plane.Polyline.catmullRom(points, closure: closure, step: step)
+            return Picture.Plane.Polyline.spline(points, closure: closure, step: step)
 
         case .linear:
             return Picture.Plane.Polyline.subdivided(points, closure: closure, step: step)
