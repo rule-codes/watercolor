@@ -63,3 +63,5 @@ extension Watercolor.Path {
         }
     }
 }
+
+extension Watercolor.Path: Swift.Sendable {}

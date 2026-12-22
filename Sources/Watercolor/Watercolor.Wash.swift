@@ -56,7 +56,7 @@ extension Watercolor.Wash {
             $0.translated(x: shift.x, y: shift.y)
         }
         let edge = Picture.Rough.wobbled(base, amplitude: rag, wave: 38, seed: key)
-        guard let shape = Picture.Plane.Path.polygon(vertices: edge), !base.isEmpty else { return nil }
+        guard let shape = Picture.Plane.Path.polygon(vertices: edge), let first = base.first else { return nil }
         var content: [Picture.Element] = [.fill(shape, .solid(tint.with(alpha: Float(alpha))))]
         let cx = base.reduce(0) { $0 + $1[0] } / Double(base.count)
         let cy = base.reduce(0) { $0 + $1[1] } / Double(base.count)
@@ -86,12 +86,10 @@ extension Watercolor.Wash {
                 )
             }
         }
-        let xs = base.map { $0[0] }
-        let ys = base.map { $0[1] }
-        let minX = xs.min() ?? 0
-        let maxX = xs.max() ?? 0
-        let minY = ys.min() ?? 0
-        let maxY = ys.max() ?? 0
+        let minX = base.reduce(first[0]) { Swift.min($0, $1[0]) }
+        let maxX = base.reduce(first[0]) { Swift.max($0, $1[0]) }
+        let minY = base.reduce(first[1]) { Swift.min($0, $1[1]) }
+        let maxY = base.reduce(first[1]) { Swift.max($0, $1[1]) }
         let span = Swift.max(maxX - minX, maxY - minY)
         for _ in (0..<Int(bitPattern: blots)) {
             let point = Picture.Plane.Point<2>([

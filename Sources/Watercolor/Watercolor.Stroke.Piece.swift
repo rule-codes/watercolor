@@ -17,3 +17,6 @@ extension Watercolor.Stroke {
         }
     }
 }
+
+extension Watercolor.Stroke.Piece: Swift.Equatable {}
+extension Watercolor.Stroke.Piece: Swift.Hashable {}

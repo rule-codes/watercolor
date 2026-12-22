@@ -24,3 +24,5 @@ extension Watercolor.Shadow {
         s.wash(Picture.Plane.Ellipse.points(center: at, rx: rx, ry: ry, count: 10), tint, strength, on: .front, offset: 2, rag: 1, pool: 0.4, blur: 2, blots: 0)
     }
 }
+
+extension Watercolor.Shadow: Swift.Sendable {}

@@ -1,6 +1,5 @@
 public import Easing
 import Numeric
-public import Ordinal
 public import Picture
 public import Rational
 public import Threefry
@@ -62,10 +61,6 @@ extension Watercolor.Wet {
             time: clock.map { Double($0) } ?? 0,
             harmonics: Cardinal(UInt(Self.harmonics))
         )
-    }
-
-    public func outline(_ drop: Drop, index: Ordinal, inset: Double = 0) -> [Picture.Plane.Point<2>] {
-        reveal.outline(index, inset: inset)
     }
 
     public func tide(_ drop: Drop) -> Double {

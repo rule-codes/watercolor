@@ -47,7 +47,7 @@ extension Watercolor.Stroke {
     }
 
     func whole(along path: Path) -> [Piece] {
-        dot == nil ? pieces(along: path, shown: 1) : (spot.map { [$0] } ?? [])
+        dot == nil ? pieces(along: path, shown: 1) : [spot].compactMap { $0 }
     }
 
     public func pieces(along path: Path, shown: Double) -> [Piece] {
@@ -88,7 +88,7 @@ extension Watercolor.Stroke {
             guard distances[run.lowerBound] < reach else { break }
             let segment = Array(points[run])
             let normals = Picture.Plane.Polyline.normals(of: segment)
-            let length = Picture.Plane.Polyline.lengths(of: segment).last ?? 0
+            guard let length = Picture.Plane.Polyline.lengths(of: segment).last else { continue }
             let shownLength = reach - distances[run.lowerBound]
             let whole = shownLength >= length
             let drawn = whole ? segment : Picture.Plane.Polyline.prefix(segment, length: shownLength)
@@ -102,7 +102,7 @@ extension Watercolor.Stroke {
             }
             if let shape = Picture.Plane.Path.polygon(vertices: outline) {
                 let element = Picture.Element.fill(shape, .solid(ink.with(alpha: Float(alpha * random.value(in: 0.85...1)))))
-                pieces.append(Piece(weight: weight, element: element, points: outline[...]))
+                pieces.append(Piece(weight: weight, element: element, points: outline[0...]))
             }
             if weight == .ink, strokeWidth > 1.5, length > 30, random.occurs(probability: 0.5) {
                 let start = Int(random.index(below: UInt64(Swift.max(1, segment.count / 2))))
@@ -123,7 +123,7 @@ extension Watercolor.Stroke {
                     return Swift.max(0.3, strokeWidth * 0.32 * (0.3 + 0.7 * startTaper * endTaper))
                 }
                 if shown >= 1, let shape = Picture.Plane.Path.polygon(vertices: echo) {
-                    pieces.append(Piece(weight: .faint, element: .fill(shape, .solid(ink.with(alpha: Float(alpha * 0.6)))), points: echo[...]))
+                    pieces.append(Piece(weight: .faint, element: .fill(shape, .solid(ink.with(alpha: Float(alpha * 0.6)))), points: echo[0...]))
                 }
             }
             if !whole { break }
@@ -139,6 +139,6 @@ extension Watercolor.Stroke {
         let smooth = Picture.Plane.Polyline.spline(ring, closure: .closed, step: 0.5)
         let points = Picture.Rough.wobbled(smooth, amplitude: radius * 0.15, wave: 3, seed: key)
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return nil }
-        return Piece(weight: .ink, element: .fill(shape, .solid(ink.with(alpha: Float(alpha)))), points: points[...])
+        return Piece(weight: .ink, element: .fill(shape, .solid(ink.with(alpha: Float(alpha)))), points: points[0...])
     }
 }

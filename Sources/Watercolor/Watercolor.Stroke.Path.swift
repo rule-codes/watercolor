@@ -9,3 +9,6 @@ extension Watercolor.Stroke {
         let random: Threefry.Generator
     }
 }
+
+extension Watercolor.Stroke.Path: Swift.Equatable {}
+extension Watercolor.Stroke.Path: Swift.Hashable {}

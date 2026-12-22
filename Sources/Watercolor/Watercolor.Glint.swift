@@ -24,3 +24,7 @@ extension Watercolor.Glint {
         s.light(at, tint.with(alpha: Float(strength)), radius: radius, core: core)
     }
 }
+
+extension Watercolor.Glint: Swift.Sendable {}
+extension Watercolor.Glint: Swift.Equatable {}
+extension Watercolor.Glint: Swift.Hashable {}

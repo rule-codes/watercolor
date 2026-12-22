@@ -194,3 +194,161 @@ extension `Painting Tests` {
         #expect(kept(at: 3) == nil)
     }
 }
+
+extension `Painting Tests` {
+    static let square = [[20.0, 20], [60, 20], [60, 60], [20, 60]].map { Picture.Plane.Point<2>($0) }
+    static let warm = Picture.Color(hex: 0xFFE0A0)
+
+    struct Block: Watercolor.Painting {
+        func paint(on sheet: inout Watercolor.Sheet) {
+            sheet.wash(`Painting Tests`.square, Picture.Color(hex: 0x336699), 0.5)
+            sheet.dot(`Painting Tests`.square[0], 2)
+        }
+    }
+
+    struct Curious: Watercolor.Painting, Hashable {
+        func paint(on sheet: inout Watercolor.Sheet) {
+            guard sheet.asking != nil else { return }
+            sheet.dot(`Painting Tests`.square[0], 2)
+        }
+    }
+
+    @Test
+    func `a faded painting is whole when fully shown, absent when not, and one dimmed layer between`() {
+        var plain = Self.sheet
+        plain.paint(Block())
+        var whole = Self.sheet
+        whole.paint(Watercolor.Faded(Block(), shown: 1))
+        var gone = Self.sheet
+        gone.paint(Watercolor.Faded(Block(), shown: 0))
+        var half = Self.sheet
+        half.paint(Watercolor.Faded(Block(), shown: 0.5))
+        #expect(whole.back == plain.back)
+        #expect(whole.ink == plain.ink)
+        #expect(gone.back.isEmpty)
+        #expect(gone.ink.isEmpty)
+        #expect(half.back.count == 1)
+        #expect(half.back != plain.back)
+        #expect(half.ink.count == 1)
+        #expect(half.ink != plain.ink)
+    }
+
+    @Test
+    func `a glint lights one spot, and a glow of no strength gives none`() {
+        var sheet = Self.sheet
+        sheet.paint(Watercolor.Glint(at: Self.square[0], strength: 0.5, radius: 20, tint: Self.warm))
+        #expect(sheet.lights == [.falloff(Self.warm.with(alpha: 0.5), center: Self.square[0], radius: 20, core: 0.4)])
+        sheet.paper.medium.glow = [Self.warm, Self.warm, Self.warm]
+        sheet.paint(Watercolor.Glow(at: Self.square[0], radius: 20, strength: 0))
+        #expect(sheet.glows.isEmpty)
+        sheet.paint(Watercolor.Glow(at: Self.square[0], radius: 20, strength: 1))
+        #expect(sheet.glows.count == 3)
+    }
+
+    @Test
+    func `a shadow is washed in front of what lies behind`() {
+        var sheet = Self.sheet
+        sheet.paint(Watercolor.Shadow(under: Self.square[0], rx: 30, tint: Self.warm))
+        #expect(sheet.front.count == 1)
+        #expect(sheet.back.isEmpty)
+    }
+
+    @Test
+    func `a path is washed behind and edged in ink, and a lifted one comes in front with its paper kept`() {
+        let spine = [[0.0, 50], [60, 30], [120, 50]].map { Picture.Plane.Point<2>($0) }
+        var flat = Self.sheet
+        flat.paint(Watercolor.Path(spine, near: 8, far: 20, Self.warm, 0.6))
+        var lifted = Self.sheet
+        lifted.paint(Watercolor.Path(spine, near: 8, far: 20, Self.warm, 0.6, edges: false, lift: 0.5))
+        var none = Self.sheet
+        none.paint(Watercolor.Path([], near: 8, far: 20, Self.warm, 0.6))
+        #expect(!flat.back.isEmpty)
+        #expect(!flat.ink.isEmpty)
+        #expect(flat.front.isEmpty)
+        #expect(flat.reserves.isEmpty)
+        #expect(!lifted.front.isEmpty)
+        #expect(lifted.back.isEmpty)
+        #expect(lifted.ink.isEmpty)
+        #expect(lifted.reserves.count == 1)
+        #expect(none.back.isEmpty)
+        #expect(none.ink.isEmpty)
+    }
+
+    @Test
+    func `outlines cut out together are one cut, and none at no strength`() {
+        let other = Self.square.map { $0.translated(x: 50, y: 0) }
+        var sheet = Self.sheet
+        sheet.cutout(all: [Self.square, other], strength: 0)
+        #expect(sheet.cuts.isEmpty)
+        sheet.cutout(all: [Self.square, other], strength: 0.5)
+        #expect(sheet.cuts.count == 1)
+        #expect(sheet.back.count == 1)
+    }
+
+    @Test
+    func `a lit shape is a flat light, and a blurred one is not the same`() {
+        var sharp = Self.sheet
+        sharp.lit(Self.square, Self.warm)
+        var soft = Self.sheet
+        soft.lit(Self.square, Self.warm, blur: 2)
+        #expect(sharp.lights.count == 1)
+        #expect(soft.lights.count == 1)
+        #expect(sharp.lights != soft.lights)
+    }
+
+    @Test
+    func `a painting is asked about only while it is made to be kept`() {
+        var direct = Self.sheet
+        Curious().paint(on: &direct)
+        var kept = Self.sheet
+        kept.reuse(Curious())
+        #expect(direct.ink.isEmpty)
+        #expect(kept.ink.count == 1)
+    }
+
+    @Test
+    func `a group takes either branch and what is only sometimes available`() {
+        for first in [true, false] {
+            let group = Watercolor.Group {
+                Block()
+                if first { Dot(x: 1) } else { Dot(x: 2) }
+                if #available(macOS 27, iOS 27, tvOS 27, watchOS 27, visionOS 27, *) { Dot(x: 3) }
+            }
+            var sheet = Self.sheet
+            sheet.paint(group)
+            #expect(group.parts.count == 3)
+            #expect(sheet.ink.count == 3)
+        }
+        #expect(Watercolor.Group(Block()).parts.count == 1)
+        let nested = Watercolor.Group {
+            Watercolor.Group(Block())
+            Dot(x: 1)
+        }
+        #expect(nested.parts.count == 2)
+    }
+
+    @Test
+    func `a brisk pen has drawn more of a line than a plain one at the same moment`() {
+        var plain = Watercolor.Pen(clock: 0.1)
+        var brisk = Watercolor.Pen.brisk
+        brisk.clock = 0.1
+        let slow = plain.drawn(1300)
+        let fast = brisk.drawn(1300)
+        #expect(fast > slow)
+    }
+
+    @Test
+    func `a wet with no clock shows its drops fully spread, and a wet with no drops is nowhere open`() {
+        let drop = Watercolor.Wet.Drop(Self.square[0], rx: 40, ry: 40, start: -10, span: 1)
+        let key = Threefry.Key(seed: 3)
+        #expect(Watercolor.Wet([drop], seed: key, clock: nil).reveal == Watercolor.Wet([drop], seed: key, clock: 0).reveal)
+        #expect(Watercolor.Wet([], seed: key, clock: 0).open == 0)
+    }
+
+    @Test
+    func `a wash given only its drops has the seed zero and sinks at once`() {
+        let wash = Watercolor.Wet.Wash([])
+        #expect(wash.seed == 0)
+        #expect(wash.sink == .zero)
+    }
+}

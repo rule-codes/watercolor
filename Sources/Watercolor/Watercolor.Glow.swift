@@ -21,3 +21,7 @@ extension Watercolor.Glow {
         s.glow(at, radius: radius, strength: strength)
     }
 }
+
+extension Watercolor.Glow: Swift.Sendable {}
+extension Watercolor.Glow: Swift.Equatable {}
+extension Watercolor.Glow: Swift.Hashable {}
