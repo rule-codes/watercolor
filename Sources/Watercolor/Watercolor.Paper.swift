@@ -38,6 +38,10 @@ extension Watercolor.Paper {
     }
 
     public func sheet() -> [Picture.Element] {
+        laid(room: 0)
+    }
+
+    func laid(room: Int) -> [Picture.Element] {
         let corners: [Picture.Plane.Point<2>] = [
             Picture.Plane.Point<2>([0, 0]),
             Picture.Plane.Point<2>([width, 0]),
@@ -46,8 +50,10 @@ extension Watercolor.Paper {
         ]
         guard let boundary = Picture.Plane.Path.polygon(vertices: corners) else { return [] }
         let scale = width / 1080
-        return [
-            .fill(boundary, .solid(medium.paper)),
+        var laid: [Picture.Element] = []
+        laid.reserveCapacity(2 + room)
+        laid.append(.fill(boundary, .solid(medium.paper)))
+        laid.append(
             .layer(
                 Picture.Layer([
                     .falloff(
@@ -69,8 +75,9 @@ extension Watercolor.Paper {
                         core: 0.8
                     ),
                 ])
-            ),
-        ]
+            )
+        )
+        return laid
     }
 
     public func band(top: Double, seed: Threefry.Key = Threefry.Key(seed: 7)) -> Picture.Element {
@@ -78,7 +85,7 @@ extension Watercolor.Paper {
         let left = -bleed
         let right = width + bleed
         let bottom = height + 50
-        let edge = Picture.Rough.wobbled(
+        var vertices = Picture.Rough.wobbled(
             Picture.Plane.Polyline.subdivided(
                 [Picture.Plane.Point<2>([left, top]), Picture.Plane.Point<2>([right, top])],
                 closure: .open,
@@ -88,24 +95,21 @@ extension Watercolor.Paper {
             wave: 90,
             seed: seed
         )
-        let vertices = edge + [Picture.Plane.Point<2>([right, bottom]), Picture.Plane.Point<2>([left, bottom])]
+        vertices.append(Picture.Plane.Point<2>([right, bottom]))
+        vertices.append(Picture.Plane.Point<2>([left, bottom]))
         guard let shape = Picture.Plane.Path.polygon(vertices: vertices) else {
             return .layer(Picture.Layer([]))
         }
-        return .layer(
-            Picture.Layer(
-                Picture(
-                    sheet() + [
-                        .layer(
-                            Picture.Layer(
-                                [.fill(shape, .solid(.white))],
-                                effects: [.blur(.init(deviation: 12))],
-                                operator: .destinationIn
-                            )
-                        )
-                    ]
+        var laid = laid(room: 1)
+        laid.append(
+            .layer(
+                Picture.Layer(
+                    [.fill(shape, .solid(.white))],
+                    effects: [.blur(.init(deviation: 12))],
+                    operator: .destinationIn
                 )
             )
         )
+        return .layer(Picture.Layer(Picture(laid)))
     }
 }
