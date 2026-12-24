@@ -34,6 +34,10 @@ extension Watercolor.Faded {
 
     static func faded(_ list: [Picture.Element], from mark: Int, _ shown: Double) -> [Picture.Element] {
         guard list.count > mark else { return list }
-        return Array(list[..<mark]) + [.layer(Picture.Layer(Picture(Array(list[mark...])), opacity: Float(shown)))]
+        var faded: [Picture.Element] = []
+        faded.reserveCapacity(mark + 1)
+        faded += list[..<mark]
+        faded.append(.layer(Picture.Layer(Picture(Array(list[mark...])), opacity: Float(shown))))
+        return faded
     }
 }

@@ -32,8 +32,14 @@ extension Watercolor.Stroke {
         if closure == .closed, points.count > 8 {
             let start = Int(random.index(below: UInt64(points.count)))
             let over = Swift.max(3, Int(Double(points.count) * random.value(in: 0.02...0.06)))
-            let turned = Array(points[start...] + points[..<start])
-            points = turned + Array(turned.prefix(over))
+            var turned: [Picture.Plane.Point<2>] = []
+            turned.reserveCapacity(points.count + over)
+            turned += points[start...]
+            turned += points[..<start]
+            for index in 0..<Swift.min(over, points.count) {
+                turned.append(turned[index])
+            }
+            points = turned
         }
         points = Picture.Rough.wobbled(points, amplitude: 1.6 + strokeWidth * 0.35, wave: 52, seed: key)
         points = Picture.Rough.wobbled(points, amplitude: 0.7, wave: 9, seed: key.derived(5))
@@ -47,7 +53,7 @@ extension Watercolor.Stroke {
     }
 
     func whole(along path: Path) -> [Piece] {
-        dot == nil ? pieces(along: path, shown: 1) : [spot].compactMap { $0 }
+        dot == nil ? pieces(along: path, shown: 1) : spot.map { [$0] } ?? []
     }
 
     public func pieces(along path: Path, shown: Double) -> [Piece] {

@@ -19,7 +19,7 @@ extension Watercolor.Wet {
             start: Rational?,
             span: Rational,
             sink: Rational? = nil,
-            drain: Rational = 0.8
+            drain: Rational = Self.draining
         ) {
             self.center = center
             self.rx = rx
@@ -30,4 +30,9 @@ extension Watercolor.Wet {
             self.drain = drain
         }
     }
+}
+
+extension Watercolor.Wet.Drop {
+    @usableFromInline
+    static let draining: Rational = 0.8
 }

@@ -34,8 +34,7 @@ extension Watercolor.Path {
         let outline = Picture.Plane.Polyline.ribbon(points) { along, whole in
             (near + (far - near) * Double.math.pow(along / whole, 0.7)) / 2
         }
-        let left = Array(outline.prefix(points.count))
-        let right = Array(outline.suffix(points.count).reversed())
+        let side = Swift.min(points.count, outline.count)
         if lift > 0 {
             sheet.lift(shape: outline, strength: lift)
         }
@@ -46,9 +45,9 @@ extension Watercolor.Path {
             let start = Int(random.index(below: UInt64(Swift.max(1, points.count - 20))))
             let end = Swift.min(points.count, start + Swift.max(12, Int(Double(points.count) * random.value(in: 0.15...0.35))))
             let half = (end - start) / 2
-            let side = random.value(in: -0.25...0.25)
+            let sway = random.value(in: -0.25...0.25)
             let sub = Swift.stride(from: start, to: end, by: Swift.max(1, half / 3)).map { index -> Picture.Plane.Point<2> in
-                let offset = normals[index].scaled(by: side * (near + (far - near) * lengths[index] / total))
+                let offset = normals[index].scaled(by: sway * (near + (far - near) * lengths[index] / total))
                 return points[index].translated(x: offset.x, y: offset.y)
             }
             if sub.count >= 2 {
@@ -58,8 +57,8 @@ extension Watercolor.Path {
             }
         }
         if edges {
-            sheet.line(Swift.stride(from: 0, to: left.count, by: 6).map { left[$0] }, width: 1.8, gaps: 0.7)
-            sheet.line(Swift.stride(from: 0, to: right.count, by: 6).map { right[$0] }, width: 1.8, gaps: 0.7)
+            sheet.line(Swift.stride(from: 0, to: side, by: 6).map { outline[$0] }, width: 1.8, gaps: 0.7)
+            sheet.line(Swift.stride(from: 0, to: side, by: 6).map { outline[outline.endIndex - 1 - $0] }, width: 1.8, gaps: 0.7)
         }
     }
 }

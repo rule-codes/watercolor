@@ -425,7 +425,7 @@ extension Watercolor.Sheet {
         settle()
         let marks = (back.count, front.count, glows.count, lifts.count, lights.count, ink.count, faint.count, reserves.count)
         let cutting = cuts.count
-        if let first = wet?.drops.compactMap(\.start).min() {
+        if let first = wet?.drops.lazy.compactMap(\.start).min() {
             pen.at = Swift.min(pen.at, first)
         }
         let held = (self.texture, self.kept)
@@ -476,7 +476,11 @@ extension Watercolor.Sheet {
         let shown = wet.map { $0.soaked(fresh, tone: tone) } ?? fresh
         guard !shown.isEmpty, strength > 0 else { return Array(list[..<mark]) }
         let group = Picture.Element.group(Picture.Group(Picture(shown), transform: camera))
-        return Array(list[..<mark]) + [strength < 1 ? .layer(Picture.Layer(Picture([group]), opacity: Float(strength))) : group]
+        var held: [Picture.Element] = []
+        held.reserveCapacity(mark + 1)
+        held += list[..<mark]
+        held.append(strength < 1 ? .layer(Picture.Layer(Picture([group]), opacity: Float(strength))) : group)
+        return held
     }
 }
 

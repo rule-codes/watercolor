@@ -34,6 +34,7 @@ extension Picture {
             kept(Watercolor.Vignette.Mask(vignette: vignette, grow: 1, soft: Watercolor.Vignette.edge, paper: paper, boundary: true)) { vignette.boundary() }
         }
         var painting: [Picture.Element] = []
+        painting.reserveCapacity(9)
 
         var back = sheet.back
         let lifted = sheet.reserves + sheet.lifts
@@ -115,7 +116,9 @@ extension Picture {
             let rectangle = Picture.Plane.Rectangle(llx: .quantized(0), lly: .quantized(0), urx: .quantized(paper.width), ury: .quantized(paper.height))
             return .image(Picture(paper.sheet()), in: rectangle, scale: 1)
         }.value
-        var elements = laying == .laid ? [page] : []
+        var elements: [Picture.Element] = []
+        elements.reserveCapacity((laying == .laid ? 1 : 0) + (placed == nil ? painting.count : 1) + over.count)
+        if laying == .laid { elements.append(page) }
         if let placed {
             elements.append(.group(Picture.Group(Picture(painting), transform: placed)))
         } else {

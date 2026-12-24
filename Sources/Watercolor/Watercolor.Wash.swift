@@ -52,12 +52,15 @@ extension Watercolor.Wash {
             x: random.value(in: -offset...offset),
             y: random.value(in: -offset...offset)
         )
-        let base = Watercolor.Contour.sample(control, sampling: sampling, closure: .closed, step: 3).map {
-            $0.translated(x: shift.x, y: shift.y)
+        var base = Watercolor.Contour.sample(control, sampling: sampling, closure: .closed, step: 3)
+        for index in base.indices {
+            base[index] = base[index].translated(x: shift.x, y: shift.y)
         }
         let edge = Picture.Rough.wobbled(base, amplitude: rag, wave: 38, seed: key)
         guard let shape = Picture.Plane.Path.polygon(vertices: edge), let first = base.first else { return nil }
-        var content: [Picture.Element] = [.fill(shape, .solid(tint.with(alpha: Float(alpha))))]
+        var content: [Picture.Element] = []
+        content.reserveCapacity(6 + Int(bitPattern: blots))
+        content.append(.fill(shape, .solid(tint.with(alpha: Float(alpha)))))
         let cx = base.reduce(0) { $0 + $1[0] } / Double(base.count)
         let cy = base.reduce(0) { $0 + $1[1] } / Double(base.count)
         let innerPoints = base.map { point in
@@ -133,7 +136,9 @@ extension Watercolor.Wash {
             .blur(.init(deviation: blur)),
         ]
         let tide = Self.tide(pool: pool, blur: blur)
-        var whole: [Picture.Element] = [.layer(Picture.Layer(Picture(content), effects: grained))]
+        var whole: [Picture.Element] = []
+        whole.reserveCapacity(2)
+        whole.append(.layer(Picture.Layer(Picture(content), effects: grained)))
         if tide > 0 {
             whole.append(
                 .layer(

@@ -76,7 +76,7 @@ extension Watercolor.Wet {
     }
 
     public var open: Double {
-        drops.map { drop in
+        drops.lazy.map { drop in
             Easing<Double>.smoothstep(from: 0.5, to: 1, at: spread(drop))
                 * (1 - Easing<Double>.smoothstep(from: 0, to: 0.5, at: sunk(drop)))
         }.min() ?? 0

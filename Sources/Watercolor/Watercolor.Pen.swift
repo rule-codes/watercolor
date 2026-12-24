@@ -18,6 +18,8 @@ extension Watercolor {
 extension Watercolor.Pen {
     fileprivate static let start: Rational = .zero
     fileprivate static let step: Rational = 0.04
+    fileprivate static let longest: Rational = 0.9
+    fileprivate static let shortest: Rational = 0.14
 }
 
 extension Watercolor.Pen {
@@ -30,11 +32,11 @@ extension Watercolor.Pen {
     }
 
     func span(_ length: Double) -> Rational {
-        var seconds: Rational = 0.9
+        var seconds = Self.longest
         do throws(Rational.Error) {
             seconds = try Rational(exactly: length / speed).rounded(denominator: 1000)
         } catch {}
-        return Swift.min(Swift.max(seconds, 0.14), 0.9)
+        return Swift.min(Swift.max(seconds, Self.shortest), Self.longest)
     }
 }
 
