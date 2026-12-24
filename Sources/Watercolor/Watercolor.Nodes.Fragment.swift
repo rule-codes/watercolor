@@ -37,8 +37,8 @@ extension Watercolor.Nodes {
             self.pen = sheet.pen
             self.asked = asked
             self.others = others
-            self.whole = asked.allSatisfy { $0.answer == 1 } ? asked.map { $0.start + $0.span }.max() : nil
-            self.unbegun = asked.allSatisfy { $0.answer == 0 } ? asked.map(\.start).min() : nil
+            self.whole = asked.allSatisfy { $0.answer == 1 } ? asked.lazy.map { $0.start + $0.span }.max() : nil
+            self.unbegun = asked.allSatisfy { $0.answer == 0 } ? asked.lazy.map(\.start).min() : nil
         }
     }
 }
