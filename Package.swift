@@ -20,6 +20,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cache", branch: "main"),
         .package(url: "https://github.com/rule-codes/hash", branch: "main"),
         .package(url: "https://github.com/rule-codes/raster", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -36,6 +37,7 @@ let package = Package(
                 .product(name: "Rational", package: "rational"),
                 .product(name: "Threefry", package: "threefry"),
                 .product(name: "Vector", package: "vector"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .testTarget(

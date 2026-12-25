@@ -1,21 +1,15 @@
 public import Picture
+internal import Product_Macro
 
 extension Watercolor {
 
+    @Memberwise
     public struct Glint: Watercolor.Painting {
         public var at: Picture.Plane.Point<2>
         public var strength: Double
         public var radius: Double
         public var tint: Picture.Color
-        public var core: Double
-
-        public init(at: Picture.Plane.Point<2>, strength: Double, radius: Double, tint: Picture.Color, core: Double = 0.4) {
-            self.at = at
-            self.strength = strength
-            self.radius = radius
-            self.tint = tint
-            self.core = core
-        }
+        public var core: Double = 0.4
     }
 }
 
