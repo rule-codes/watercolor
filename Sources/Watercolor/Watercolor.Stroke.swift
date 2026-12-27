@@ -29,15 +29,16 @@ extension Watercolor.Stroke {
         var random = Threefry.Generator(key: key)
         let strokeWidth = width * 1.22
         var points = Watercolor.Contour.sample(control, sampling: sampling, closure: closure, step: 1.6)
-        if closure == .closed, points.count > 8, let start = random.index(below: UInt64(points.count)).map(Int.init) {
-            let over = Swift.max(3, Int(Double(points.count) * random.value(in: 0.02...0.06)))
+        if closure == .closed, points.count > 8 {
+            let start = Swift.max(0, random.index(below: points.count))
+            let over = Swift.max(3, points.count.portion(random.value(between: 0.02, and: 0.06)))
             var turned: [Picture.Plane.Point<2>] = []
-            turned.reserveCapacity(points.count + over)
-            turned += points[start...]
-            turned += points[..<start]
-            for index in 0..<Swift.min(over, points.count) {
-                turned.append(turned[index])
-            }
+            turned.reserveCapacity(points.count &+ over)
+            let head = points.dropFirst(start)
+            turned += head
+            turned += points.prefix(start)
+            turned += head.prefix(over)
+            turned += points.prefix(Swift.max(over &- head.count, 0))
             points = turned
         }
         points = Picture.Rough.wobbled(points, amplitude: 1.6 + strokeWidth * 0.35, wave: 52, seed: key)
@@ -52,7 +53,7 @@ extension Watercolor.Stroke {
     }
 
     func whole(along path: Path) -> [Piece] {
-        dot == nil ? pieces(along: path, shown: 1) : spot.map { [$0] } ?? []
+        dot == nil ? pieces(along: path, shown: 1) : [spot].compactMap(\.self)
     }
 
     public func pieces(along path: Path, shown: Double) -> [Piece] {
@@ -62,39 +63,43 @@ extension Watercolor.Stroke {
         let strokeWidth = width * 1.22
         var pieces: [Piece] = []
         let reach = shown * total
-        var runs: [Range<Int>] = []
+        var runs: [(start: Int, end: Int)] = []
         var from = 0
-        var nextBreak = random.value(in: 25...110)
+        var nextBreak = random.value(between: 25, and: 110)
         var cursor = 0
-        let lastIndex = points.index(before: points.endIndex)
-        while cursor < points.count {
+        var spacing: Double?
+        while cursor < distances.count {
+            if let held = spacing {
+                nextBreak = distances[cursor] + held
+                spacing = nil
+            }
             if gaps > 0, distances[cursor] > nextBreak, distances[cursor] < total - 12 {
-                let gap = random.value(in: 2...5.5)
+                let gap = distances[cursor] + random.value(between: 2, and: 5.5)
                 if random.occurs(probability: gaps) {
-                    runs.append(from..<cursor)
-                    var advance = cursor
-                    while advance < points.count, distances[advance] < distances[cursor] + gap {
-                        advance += 1
+                    runs.append((from, cursor))
+                    while cursor < distances.count, distances[cursor] < gap {
+                        cursor += 1
                     }
-                    from = advance
-                    cursor = advance
+                    from = cursor
                 }
-                nextBreak = distances[Swift.min(cursor, lastIndex)] + random.value(in: 28...120)
+                spacing = random.value(between: 28, and: 120)
                 continue
             }
             cursor += 1
         }
-        runs.append(from..<points.count)
+        runs.append((from, points.count))
         let pressureNoise = Noise<1, Double>(seed: key.derived(9))
         let fineNoise = Noise<1, Double>(seed: key.derived(11))
         var pressureCache = Noise<1, Double>.Cache()
         var fineCache = Noise<1, Double>.Cache()
-        for run in runs where run.count >= 2 {
-            guard distances[run.lowerBound] < reach else { break }
-            let segment = Array(points[run])
+        for run in runs {
+            let part = points.prefix(Swift.max(0, run.end)).dropFirst(Swift.max(0, run.start))
+            guard part.count >= 2 else { continue }
+            guard let begun = distances.dropFirst(Swift.max(0, run.start)).first, begun < reach else { break }
+            let segment = Array(part)
             let normals = Picture.Plane.Polyline.normals(of: segment)
-            guard let length = Picture.Plane.Polyline.lengths(of: segment).last else { continue }
-            let shownLength = reach - distances[run.lowerBound]
+            let length = Picture.Plane.Polyline.lengths(of: segment).reduce(0) { $1 }
+            let shownLength = reach - begun
             let whole = shownLength >= length
             let drawn = whole ? segment : Picture.Plane.Polyline.prefix(segment, length: shownLength)
             let outline = Picture.Plane.Polyline.ribbon(drawn) { along, _ in
@@ -106,15 +111,15 @@ extension Watercolor.Stroke {
                 return Swift.max(0.35, strokeWidth / 2 * pressure * (0.3 + 0.7 * startTaper * endTaper))
             }
             if let shape = Picture.Plane.Path.polygon(vertices: outline) {
-                let element = Picture.Element.fill(shape, .solid(ink.with(alpha: Float(alpha * random.value(in: 0.85...1)))))
+                let element = Picture.Element.fill(shape, .solid(ink.with(alpha: Float(alpha * random.value(between: 0.85, and: 1)))))
                 pieces.append(Piece(weight: weight, element: element, points: outline[0...]))
             }
             if weight == .ink, strokeWidth > 1.5, length > 30, random.occurs(probability: 0.5) {
-                let start = Int(random.index(below: UInt64(Swift.max(1, segment.count / 2))) ?? 0)
-                let end = Swift.min(segment.count, start + Swift.max(8, Int(Double(segment.count) * random.value(in: 0.15...0.4))))
-                let shift = random.value(in: 1.2...2.6) * (random.occurs(probability: 0.5) ? 1 : -1)
-                let echoSource = (start..<end).map { index in
-                    segment[index].translated(x: normals[index].x * shift, y: normals[index].y * shift)
+                let start = Swift.max(0, random.index(below: segment.count / 2))
+                let length = Swift.max(8, segment.count.portion(random.value(between: 0.15, and: 0.4)))
+                let shift = random.value(between: 1.2, and: 2.6) * (random.occurs(probability: 0.5) ? 1 : -1)
+                let echoSource = zip(segment.dropFirst(start).prefix(length), normals.dropFirst(start)).map { point, normal in
+                    point.translated(x: normal.x * shift, y: normal.y * shift)
                 }
                 let again = Picture.Rough.wobbled(
                     echoSource,
@@ -137,13 +142,17 @@ extension Watercolor.Stroke {
     }
 
     public var spot: Piece? {
-        guard let radius = dot, let center = control.first else { return nil }
+        dot.flatMap { radius in control.first.flatMap { center in spot(at: center, radius: radius) } }
+    }
+
+    func spot(at center: Picture.Plane.Point<2>, radius: Double) -> Piece? {
         let key = seed
         let turn = Threefry.Draws(key: key, item: 1).unit(at: 0, as: Double.self) * 6
         let ring = Picture.Plane.Ellipse.points(center: center, rx: radius, ry: radius * 0.9, count: 7, turn: turn)
         let smooth = Picture.Plane.Polyline.spline(ring, closure: .closed, step: 0.5)
         let points = Picture.Rough.wobbled(smooth, amplitude: radius * 0.15, wave: 3, seed: key)
-        guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return nil }
-        return Piece(weight: .ink, element: .fill(shape, .solid(ink.with(alpha: Float(alpha)))), points: points[0...])
+        return Picture.Plane.Path.polygon(vertices: points).map { shape in
+            Piece(weight: .ink, element: .fill(shape, .solid(ink.with(alpha: Float(alpha)))), points: points[0...])
+        }
     }
 }

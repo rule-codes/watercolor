@@ -22,16 +22,17 @@ extension Watercolor.Nodes {
         let whole: Rational?
         let unbegun: Rational?
 
-        init(_ sheet: Watercolor.Sheet, from marks: Marks, asked: [Watercolor.Pen.Asked], others: [@Sendable () -> Bool]) {
-            self.back = Array(sheet.back[marks.back...])
-            self.lifts = Array(sheet.lifts[marks.lifts...])
-            self.reserves = Array(sheet.reserves[marks.reserves...])
-            self.front = Array(sheet.front[marks.front...])
-            self.lights = Array(sheet.lights[marks.lights...])
-            self.glows = Array(sheet.glows[marks.glows...])
-            self.ink = Array(sheet.ink[marks.ink...])
-            self.faint = Array(sheet.faint[marks.faint...])
-            self.cuts = Array(sheet.cuts[marks.cuts...])
+        init?(_ sheet: Watercolor.Sheet, from marks: Marks, asked: [Watercolor.Pen.Asked], others: [@Sendable () -> Bool]) {
+            guard marks.within(Marks(sheet)) else { return nil }
+            self.back = Array(sheet.back.dropFirst(marks.back))
+            self.lifts = Array(sheet.lifts.dropFirst(marks.lifts))
+            self.reserves = Array(sheet.reserves.dropFirst(marks.reserves))
+            self.front = Array(sheet.front.dropFirst(marks.front))
+            self.lights = Array(sheet.lights.dropFirst(marks.lights))
+            self.glows = Array(sheet.glows.dropFirst(marks.glows))
+            self.ink = Array(sheet.ink.dropFirst(marks.ink))
+            self.faint = Array(sheet.faint.dropFirst(marks.faint))
+            self.cuts = Array(sheet.cuts.dropFirst(marks.cuts))
             self.seed = sheet.seed
             self.chance = sheet.chance
             self.pen = sheet.pen

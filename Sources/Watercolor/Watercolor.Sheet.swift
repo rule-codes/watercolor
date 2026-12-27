@@ -98,8 +98,8 @@ extension Watercolor.Sheet {
         guard let kept, let first = points.first else { return kept }
         var (low, high) = (SIMD2(first[0], first[1]), SIMD2(first[0], first[1]))
         for point in points {
-            low = pointwiseMin(low, SIMD2(point[0], point[1]))
-            high = pointwiseMax(high, SIMD2(point[0], point[1]))
+            low = SIMD2(Swift.min(low.x, point[0]), Swift.min(low.y, point[1]))
+            high = SIMD2(Swift.max(high.x, point[0]), Swift.max(high.y, point[1]))
         }
         return Self.keeping(high - low, at: kept, on: paper)
     }
@@ -125,7 +125,7 @@ extension Watercolor.Sheet {
     }
 
     static func stretch(_ transform: Picture.Transform) -> Double {
-        Swift.abs(transform[0, 0] * transform[1, 1] - transform[0, 1] * transform[1, 0]).squareRoot()
+        (transform[0, 0] * transform[1, 1] - transform[0, 1] * transform[1, 0]).magnitude.squareRoot()
     }
 
     public mutating func band(
@@ -138,7 +138,7 @@ extension Watercolor.Sheet {
     ) {
         let points = Picture.Plane.Polyline.spline(control, closure: .open, step: 3)
         let outline = Picture.Plane.Polyline.ribbon(points) { along, total in
-            let clamped = Easing<Double>.clamped(along / Swift.max(total, 1), to: 0.05...0.95)
+            let clamped = Swift.min(Swift.max(along / Swift.max(total, 1), 0.05), 0.95)
             return width / 2 * (taper == .tapered ? (0.55 + 0.45 * Double.sin(Double.pi * clamped)) : 1)
         }
         wash(outline, tint, alpha, on: plane, offset: 1.5, rag: 1.4, sampling: .linear, blots: 1)
@@ -165,7 +165,6 @@ extension Watercolor.Sheet {
         let points = sampling == .smooth ? Picture.Plane.Polyline.spline(control, closure: .closed) : control
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return }
         let cut = Picture.Element.layer(Picture.Layer([.fill(shape, .solid(.white))], operator: .destinationOut))
-        settle()
         front.append(cut)
         ink.append(cut)
         faint.append(cut)
@@ -181,7 +180,6 @@ extension Watercolor.Sheet {
         guard let shape = Picture.Plane.Path.polygon(vertices: points) else { return }
         cuts.append(.fill(shape, .solid(.white)))
         let cut = Picture.Element.layer(Picture.Layer([.fill(shape, .solid(.white))], operator: .destinationOut))
-        settle()
         back.append(cut)
         front.append(cut)
         ink.append(cut)
@@ -203,7 +201,6 @@ extension Watercolor.Sheet {
         guard !fills.isEmpty else { return }
         cuts.append(.layer(Picture.Layer(Picture(fills), opacity: Float(share))))
         let cut = Picture.Element.layer(Picture.Layer(Picture(fills), opacity: Float(share), operator: .destinationOut))
-        settle()
         back.append(cut)
         front.append(cut)
         ink.append(cut)
@@ -344,9 +341,9 @@ extension Watercolor.Sheet {
             list.append(piece.element)
             return
         }
-        if var open = run, open.start + open.ids.count == list.count {
+        if var open = run, open.start &+ open.ids.count == list.count {
             open.ids.append(id)
-            open.box = SIMD4(Swift.min(open.box[0], piece.box[0]), Swift.min(open.box[1], piece.box[1]), Swift.max(open.box[2], piece.box[2]), Swift.max(open.box[3], piece.box[3]))
+            open.box = SIMD4(Swift.min(open.box.x, piece.box.x), Swift.min(open.box.y, piece.box.y), Swift.max(open.box.z, piece.box.z), Swift.max(open.box.w, piece.box.w))
             open.last = piece.element
             run = open
         } else {
@@ -359,22 +356,22 @@ extension Watercolor.Sheet {
     static func close(_ run: inout Run?, in list: inout [Picture.Element], kept: Double?, on paper: Watercolor.Paper, _ nodes: Watercolor.Nodes) {
         guard let open = run else { return }
         run = nil
-        let end = open.start + open.ids.count
-        guard let kept = keeping(SIMD2(open.box[2] - open.box[0], open.box[3] - open.box[1]), at: kept, on: paper), open.ids.count > 1, end <= list.count, list[open.start] == open.first,
-            list[end - 1] == open.last,
-            open.box[2] > open.box[0], open.box[3] > open.box[1]
+        let held = list.dropFirst(Swift.max(0, open.start)).prefix(open.ids.count)
+        guard let kept = keeping(SIMD2(open.box.z - open.box.x, open.box.w - open.box.y), at: kept, on: paper), open.ids.count > 1, held.count == open.ids.count,
+            held.first == open.first, held.last == open.last,
+            open.box.z > open.box.x, open.box.w > open.box.y
         else { return }
         let image = nodes.runs.value(for: Watercolor.Nodes.Run(ids: open.ids, kept: kept)) {
             let pad = 2 / kept
             let rectangle = Picture.Plane.Rectangle(
-                llx: .quantized(open.box[0] - pad),
-                lly: .quantized(open.box[1] - pad),
-                urx: .quantized(open.box[2] + pad),
-                ury: .quantized(open.box[3] + pad)
+                llx: .quantized(open.box.x - pad),
+                lly: .quantized(open.box.y - pad),
+                urx: .quantized(open.box.z + pad),
+                ury: .quantized(open.box.w + pad)
             )
-            return Picture.Element.image(Picture(Array(list[open.start..<end])), in: rectangle, scale: kept)
+            return Picture.Element.image(Picture(Array(held)), in: rectangle, scale: kept)
         }.value
-        list.replaceSubrange(open.start..<end, with: [image])
+        list.replaceSubrange(held.indices, with: [image])
     }
 
     public mutating func settle() {
@@ -391,19 +388,19 @@ extension Watercolor.Sheet {
         angle: Double,
         width: Double = 1.3
     ) {
-        let total = Int(bitPattern: count)
+        let total = Int(clamping: count)
         guard total > 0 else { return }
         let span = Vector<2, Double>(x: end[0] - start[0], y: end[1] - start[1])
         let direction = Vector<2, Double>(x: Double.cos(angle), y: Double.sin(angle))
         for index in (0..<total) {
             let fraction = total == 1 ? 0.5 : Double(index) / Double(total - 1)
             let jitter = Vector<2, Double>(
-                x: chance.value(in: -spread.x...spread.x),
-                y: chance.value(in: -spread.y...spread.y)
+                x: chance.value(between: -spread.x, and: spread.x),
+                y: chance.value(between: -spread.y, and: spread.y)
             )
             let offset = span.scaled(by: fraction) + jitter
             let origin = start.translated(x: offset.x, y: offset.y)
-            let reach = direction.scaled(by: length * chance.value(in: 0.7...1.2))
+            let reach = direction.scaled(by: length * chance.value(between: 0.7, and: 1.2))
             let tip = origin.translated(x: reach.x, y: reach.y)
             line([origin, tip], width: width, gaps: 0, weight: .faint, alpha: 0.7)
         }
@@ -423,8 +420,7 @@ extension Watercolor.Sheet {
         _ body: (inout Self) -> Void
     ) {
         settle()
-        let marks = (back.count, front.count, glows.count, lifts.count, lights.count, ink.count, faint.count, reserves.count)
-        let cutting = cuts.count
+        let marks = Watercolor.Nodes.Marks(self)
         if let first = wet?.drops.lazy.compactMap(\.start).min() {
             pen.at = Swift.min(pen.at, first)
         }
@@ -435,32 +431,40 @@ extension Watercolor.Sheet {
         settle()
         (self.texture, self.kept) = held
         let shown = lasting ?? 1
-        back = Self.held(back, from: marks.0, camera, wet, shown: shown)
-        front = Self.held(front, from: marks.1, camera, wet, shown: shown)
-        glows = Self.held(glows, from: marks.2, camera, wet, tone: .light, shown: shown)
-        lifts = Self.held(lifts, from: marks.3, camera, wet?.behind(by: Self.behind), tone: .light, shown: shown)
-        lights = Self.held(lights, from: marks.4, camera, wet, tone: .light, shown: shown)
-        reserves = Self.held(reserves, from: marks.7, camera, wet, tone: .light, shown: shown)
-        ink = Self.held(ink, from: marks.5, camera, wet, tone: .light, shown: shown)
-        faint = Self.held(faint, from: marks.6, camera, wet, tone: .light, shown: shown)
+        back = Self.held(back, from: marks.back, camera, wet, shown: shown)
+        front = Self.held(front, from: marks.front, camera, wet, shown: shown)
+        glows = Self.held(glows, from: marks.glows, camera, wet, tone: .light, shown: shown)
+        lifts = Self.held(lifts, from: marks.lifts, camera, wet?.behind(by: Self.behind), tone: .light, shown: shown)
+        lights = Self.held(lights, from: marks.lights, camera, wet, tone: .light, shown: shown)
+        reserves = Self.held(reserves, from: marks.reserves, camera, wet, tone: .light, shown: shown)
+        ink = Self.held(ink, from: marks.ink, camera, wet, tone: .light, shown: shown)
+        faint = Self.held(faint, from: marks.faint, camera, wet, tone: .light, shown: shown)
         if lasting != nil {
-            self.lasting.ink += ink[Swift.min(marks.5, ink.count)...]
-            self.lasting.faint += faint[Swift.min(marks.6, faint.count)...]
-            ink.removeSubrange(Swift.min(marks.5, ink.count)...)
-            faint.removeSubrange(Swift.min(marks.6, faint.count)...)
+            self.lasting.ink += ink.dropFirst(marks.ink)
+            self.lasting.faint += faint.dropFirst(marks.faint)
+            Self.trim(&ink, to: marks.ink)
+            Self.trim(&faint, to: marks.faint)
         }
-        guard cuts.count > cutting else { return }
-        let fresh = Array(cuts[cutting...])
-        cuts.removeSubrange(cutting...)
+        let fresh = Array(cuts.dropFirst(marks.cuts))
+        guard !fresh.isEmpty else { return }
+        Self.trim(&cuts, to: marks.cuts)
         let covered = wet.map { $0.soaked(fresh, tone: .light) } ?? fresh
         guard !covered.isEmpty, shown > 0 else { return }
         let group = Picture.Group(Picture(covered), transform: camera)
         let cut = Picture.Element.layer(Picture.Layer(Picture([.group(group)]), opacity: Float(Swift.min(shown, 1)), operator: .destinationOut))
-        back.insert(cut, at: marks.0)
-        front.insert(cut, at: marks.1)
-        ink.insert(cut, at: marks.5)
-        faint.insert(cut, at: marks.6)
-        lights.insert(cut, at: marks.4)
+        Self.insert(cut, into: &back, at: marks.back)
+        Self.insert(cut, into: &front, at: marks.front)
+        Self.insert(cut, into: &ink, at: marks.ink)
+        Self.insert(cut, into: &faint, at: marks.faint)
+        Self.insert(cut, into: &lights, at: marks.lights)
+    }
+
+    static func insert(_ element: Picture.Element, into list: inout [Picture.Element], at mark: Int) {
+        list.insert(element, at: Swift.max(0, Swift.min(mark, list.count)))
+    }
+
+    static func trim(_ list: inout [Picture.Element], to count: Int) {
+        while list.count > count { _ = list.popLast() }
     }
 
     static func held(
@@ -520,11 +524,10 @@ extension Watercolor.Sheet {
         )
         let clock = pen.clock
         if let found = nodes.paintings.found(key, where: { $0.holds(at: clock) }) { return take(found.value) }
-        let fragment = made(painting)
-        if fragment.pen.clock == clock { nodes.paintings.keep(fragment, for: key) }
+        if let fragment = made(painting), fragment.pen.clock == clock { nodes.paintings.keep(fragment, for: key) }
     }
 
-    mutating func made(_ painting: some Watercolor.Painting) -> Watercolor.Nodes.Fragment {
+    mutating func made(_ painting: some Watercolor.Painting) -> Watercolor.Nodes.Fragment? {
         let marks = Watercolor.Nodes.Marks(self)
         let outer = trace
         let own = Watercolor.Trace()

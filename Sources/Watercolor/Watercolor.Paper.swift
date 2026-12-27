@@ -48,11 +48,10 @@ extension Watercolor.Paper {
             Picture.Plane.Point<2>([width, height]),
             Picture.Plane.Point<2>([0, height]),
         ]
-        guard let boundary = Picture.Plane.Path.polygon(vertices: corners) else { return [] }
         let scale = width / 1080
         var laid: [Picture.Element] = []
         laid.reserveCapacity(2 + room)
-        laid.append(.fill(boundary, .solid(medium.paper)))
+        if let boundary = Picture.Plane.Path.polygon(vertices: corners) { laid.append(.fill(boundary, .solid(medium.paper))) }
         laid.append(
             .layer(
                 Picture.Layer([
@@ -97,14 +96,13 @@ extension Watercolor.Paper {
         )
         vertices.append(Picture.Plane.Point<2>([right, bottom]))
         vertices.append(Picture.Plane.Point<2>([left, bottom]))
-        guard let shape = Picture.Plane.Path.polygon(vertices: vertices) else {
-            return .layer(Picture.Layer([]))
-        }
+        var below: [Picture.Element] = []
+        if let shape = Picture.Plane.Path.polygon(vertices: vertices) { below.append(.fill(shape, .solid(.white))) }
         var laid = laid(room: 1)
         laid.append(
             .layer(
                 Picture.Layer(
-                    [.fill(shape, .solid(.white))],
+                    Picture(below),
                     effects: [.blur(.init(deviation: 12))],
                     operator: .destinationIn
                 )

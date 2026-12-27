@@ -6,18 +6,12 @@
     import Watercolor
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let seeded = Threefry.Key(seed: 1)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let corner = Picture.Plane.Point<2>.zero
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let card = Watercolor.Paper(width: 1.5, height: 1.5, medium: Watercolor.Medium(paper: .black, ink: .black, glow: [.black]))
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let spark = Watercolor.Glint(at: corner, strength: 1.5, radius: 1.5, tint: .black)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let oval = Watercolor.Vignette(center: corner, rx: 1.5, ry: 1.5, seed: seeded)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let water = Watercolor.Wet([Watercolor.Wet.Drop(corner, rx: 1.5, ry: 1.5, start: 1, span: 1)], seed: seeded, clock: 1)
+        static let seeded = Threefry.Key(seed: 1)
+        static let corner = Picture.Plane.Point<2>.zero
+        static let card = Watercolor.Paper(width: 1.5, height: 1.5, medium: Watercolor.Medium(paper: .black, ink: .black, glow: [.black]))
+        static let spark = Watercolor.Glint(at: corner, strength: 1.5, radius: 1.5, tint: .black)
+        static let oval = Watercolor.Vignette(center: corner, rx: 1.5, ry: 1.5, seed: seeded)
+        static let water = Watercolor.Wet([Watercolor.Wet.Drop(corner, rx: 1.5, ry: 1.5, start: 1, span: 1)], seed: seeded, clock: 1)
 
         @Test
         func `a band allocates the outline its wash keeps`() {

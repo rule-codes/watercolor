@@ -59,7 +59,7 @@ extension Watercolor.Wet {
             drops.map { Picture.Reveal.Seed($0.center, rx: $0.rx, ry: $0.ry, size: radius($0)) },
             key: seed,
             time: clock.map { Double($0) } ?? 0,
-            harmonics: Cardinal(UInt(Self.harmonics))
+            harmonics: Cardinal(UInt(clamping: Self.harmonics))
         )
     }
 

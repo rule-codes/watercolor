@@ -24,3 +24,10 @@ extension Watercolor.Nodes {
         }
     }
 }
+
+extension Watercolor.Nodes.Marks {
+    func within(_ later: Self) -> Bool {
+        back <= later.back && lifts <= later.lifts && reserves <= later.reserves && front <= later.front && lights <= later.lights
+            && glows <= later.glows && ink <= later.ink && faint <= later.faint && cuts <= later.cuts
+    }
+}

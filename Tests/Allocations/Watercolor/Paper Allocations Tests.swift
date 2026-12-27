@@ -6,16 +6,13 @@
     import Watercolor
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let paper = Watercolor.Paper(
+        static let paper = Watercolor.Paper(
             width: 1080,
             height: 1350,
             medium: Watercolor.Medium(paper: .white, ink: .black, glow: [])
         )
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let top = 600.0
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let seed = Threefry.Key(seed: 3)
+        static let top = 600.0
+        static let seed = Threefry.Key(seed: 3)
 
         @Test
         func `a sheet of paper allocates only what its elements hold`() {

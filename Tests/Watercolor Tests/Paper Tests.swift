@@ -18,7 +18,9 @@ struct `Paper Tests` {
 
     static let vignette = Watercolor.Vignette(center: Picture.Plane.Point<2>([240, 160]), rx: 150, ry: 100, seed: Threefry.Key(seed: 5))
 
-    static func drawn() throws -> [[Double]] {
+    static let drawn = Result { try draw() }
+
+    static func draw() throws -> [[Double]] {
         var sheet = Watercolor.Sheet(seed: Threefry.Key(seed: 1), paper: paper)
         let around = [(-60.0, -60.0), (540, -60), (540, 380), (-60, 380)].map { Picture.Plane.Point<2>([$0.0, $0.1]) }
         sheet.wash(around, Picture.Color(hex: 0x336699), 0.6, offset: 0, rag: 0, pool: 0, blur: 0, sampling: .linear, blots: 0, granulate: 0)
@@ -39,7 +41,7 @@ struct `Paper Tests` {
 
     @Test
     func `a wash cut by the vignette is darkest just inside its edge, and the paper beyond is bare`() throws {
-        let rows = try Self.drawn()
+        let rows = try Self.drawn.get()
         let middle = Self.spread(rows, x: 230..<250, y: 150..<170).mean
         let across = (240..<Self.width).map { x in Self.spread(rows, x: x..<(x + 1), y: 158..<163).mean }
         let darkest = try #require(across.indices.min { across[$0] < across[$1] })
@@ -51,7 +53,7 @@ struct `Paper Tests` {
 
     @Test
     func `the grain is stronger where pigment lies than on bare paper`() throws {
-        let rows = try Self.drawn()
+        let rows = try Self.drawn.get()
         let pigment = Self.spread(rows, x: 225..<255, y: 145..<175)
         let bare = Self.spread(rows, x: 0..<30, y: 0..<30)
         #expect(bare.deviation > 0)
@@ -93,5 +95,6 @@ extension `Paper Tests` {
         #expect(tide(0.5, 3) == 0)
         #expect(tide(0, 1.2) == 0)
         #expect(tide(1, 0.6) == 0)
+        #expect(tide(1, 0.8) == 0)
     }
 }

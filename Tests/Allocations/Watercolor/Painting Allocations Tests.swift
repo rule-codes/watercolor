@@ -6,22 +6,14 @@
     import Watercolor
 
     extension Allocations {
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let key = Threefry.Key(seed: 1)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let origin = Picture.Plane.Point<2>.zero
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let page = Watercolor.Paper(width: 1.5, height: 1.5, medium: Watercolor.Medium(paper: .black, ink: .black, glow: [.black]))
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let glint = Watercolor.Glint(at: origin, strength: 1.5, radius: 1.5, tint: .black)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let glow = Watercolor.Glow(at: origin, radius: 1.5, strength: 1.5)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let shadow = Watercolor.Shadow(under: origin, rx: 1.5, tint: .black)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let path = Watercolor.Path([origin], near: 1.5, far: 1.5, .black, 1.5)
-        // WHY: set once and never mutated; the optimizer cannot fold the counted call.
-        nonisolated(unsafe) static let wet = Watercolor.Wet([Watercolor.Wet.Drop(origin, rx: 1.5, ry: 1.5, start: 1, span: 1)], seed: key, clock: 1)
+        static let key = Threefry.Key(seed: 1)
+        static let origin = Picture.Plane.Point<2>.zero
+        static let page = Watercolor.Paper(width: 1.5, height: 1.5, medium: Watercolor.Medium(paper: .black, ink: .black, glow: [.black]))
+        static let glint = Watercolor.Glint(at: origin, strength: 1.5, radius: 1.5, tint: .black)
+        static let glow = Watercolor.Glow(at: origin, radius: 1.5, strength: 1.5)
+        static let shadow = Watercolor.Shadow(under: origin, rx: 1.5, tint: .black)
+        static let path = Watercolor.Path([origin], near: 1.5, far: 1.5, .black, 1.5)
+        static let wet = Watercolor.Wet([Watercolor.Wet.Drop(origin, rx: 1.5, ry: 1.5, start: 1, span: 1)], seed: key, clock: 1)
 
         @Test
         func `an aside allocates the elements it leaves on the sheet`() {

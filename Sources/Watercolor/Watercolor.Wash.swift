@@ -49,8 +49,8 @@ extension Watercolor.Wash {
         let key = seed
         var random = Threefry.Generator(key: key)
         let shift = Vector<2, Double>(
-            x: random.value(in: -offset...offset),
-            y: random.value(in: -offset...offset)
+            x: random.value(between: -offset, and: offset),
+            y: random.value(between: -offset, and: offset)
         )
         var base = Watercolor.Contour.sample(control, sampling: sampling, closure: .closed, step: 3)
         for index in base.indices {
@@ -59,14 +59,15 @@ extension Watercolor.Wash {
         let edge = Picture.Rough.wobbled(base, amplitude: rag, wave: 38, seed: key)
         guard let shape = Picture.Plane.Path.polygon(vertices: edge), let first = base.first else { return nil }
         var content: [Picture.Element] = []
-        content.reserveCapacity(6 + Int(bitPattern: blots))
+        let stains = Int(clamping: blots)
+        content.reserveCapacity(6 + Swift.min(stains, 64))
         content.append(.fill(shape, .solid(tint.with(alpha: Float(alpha)))))
         let cx = base.reduce(0) { $0 + $1[0] } / Double(base.count)
         let cy = base.reduce(0) { $0 + $1[1] } / Double(base.count)
         let innerPoints = base.map { point in
             Picture.Plane.Point<2>([
-                cx + (point[0] - cx) * 0.9 + random.value(in: -4...4),
-                cy + (point[1] - cy) * 0.9 + random.value(in: -4...4),
+                cx + (point[0] - cx) * 0.9 + random.value(between: -4, and: 4),
+                cy + (point[1] - cy) * 0.9 + random.value(between: -4, and: 4),
             ])
         }
         let inner = Picture.Rough.wobbled(
@@ -94,15 +95,15 @@ extension Watercolor.Wash {
         let minY = base.reduce(first[1]) { Swift.min($0, $1[1]) }
         let maxY = base.reduce(first[1]) { Swift.max($0, $1[1]) }
         let span = Swift.max(maxX - minX, maxY - minY)
-        for _ in (0..<Int(bitPattern: blots)) {
+        for _ in Swift.stride(from: 0, to: stains, by: 1) {
             let point = Picture.Plane.Point<2>([
-                random.value(in: minX...maxX),
-                random.value(in: minY...maxY),
+                random.value(between: minX, and: maxX),
+                random.value(between: minY, and: maxY),
             ])
-            let radius = random.value(in: 0.15...0.4) * span
+            let radius = random.value(between: 0.15, and: 0.4) * span
             content.append(
                 .falloff(
-                    tint.with(alpha: Float(alpha * random.value(in: 0.2...0.5))),
+                    tint.with(alpha: Float(alpha * random.value(between: 0.2, and: 0.5))),
                     center: point,
                     radius: radius,
                     core: 0.6

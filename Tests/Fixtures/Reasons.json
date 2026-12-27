@@ -1,0 +1,37 @@
+[
+  {
+    "place": "Sources/Watercolor/Int.swift portion conversion",
+    "digest": "91a8b84e083b4f32-a7b0ddfbcf1f794a",
+    "claim": "safe",
+    "reason": "The two guards above the conversion leave unless part is at least 1 and below Double(self); no NaN passes them. Double(self) of an Int is at most 2 to the power 63, so part is below it, and every number from 1 to below that fits an Int.",
+    "writer": 9780
+  },
+  {
+    "place": "Sources/Watercolor/Watercolor.Sheet.swift close unseen",
+    "digest": "376ff7842db527fd-a39f617a23d74357",
+    "claim": "safe",
+    "reason": "replaceSubrange stops for a range outside the list. The range is held.indices, and held is the slice list.dropFirst(...).prefix(...) of the same list, made at the top of close; list is not written between that line and this one, so its indices are places of list.",
+    "writer": 9780
+  },
+  {
+    "place": "Sources/Watercolor/Watercolor.Sheet.swift insert index",
+    "digest": "3c9031b20e8f0c7b-a6e53d50e1ffc145",
+    "claim": "safe",
+    "reason": "insert(_:at:) takes every place from 0 to the count. The same line holds the place within 0 and list.count: Swift.min keeps it at most the count, and Swift.max at least 0, which the count never is below.",
+    "writer": 9780
+  },
+  {
+    "place": "Sources/Watercolor/Watercolor.Sheet.swift Watercolor.Sheet.reuse comparison",
+    "digest": "b0b7c92956a74cd6",
+    "claim": "unnoticeable",
+    "reason": "The answer goes only into the key of the painting, as Entry.timed, and nothing reads it from there. Turned round it is turned round in every key alike, so two keys are equal exactly when they were before.",
+    "writer": 9780
+  },
+  {
+    "place": "Sources/Watercolor/Watercolor.Stroke.swift Watercolor.Stroke.pieces comparison",
+    "digest": "01d730179836229b",
+    "claim": "unnoticeable",
+    "reason": "Where begun is reach itself, no length is left to draw: shownLength is 0, the prefix and its ribbon hold no point, so no piece is added. An echo is added only where shown is 1, and then reach is the whole length, at which no run of two points with a length begins. The loop then ends as the guard would have ended it.",
+    "writer": 9780
+  }
+]

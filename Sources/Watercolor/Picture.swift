@@ -25,9 +25,7 @@ extension Picture {
         }
         func mask(grow: Double = 1, soft: Double = 7) -> Picture.Element {
             kept(Watercolor.Vignette.Mask(vignette: vignette, grow: grow, soft: soft, paper: paper)) {
-                guard case .layer(var layer) = vignette.mask(grow: grow, soft: soft) else { return Picture([]) }
-                layer.operator = .sourceOver
-                return Picture([.layer(layer)])
+                Picture([.layer(vignette.layer(grow: grow, soft: soft, operator: .sourceOver))])
             }
         }
         func boundary() -> Picture.Element {

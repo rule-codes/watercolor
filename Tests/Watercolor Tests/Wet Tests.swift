@@ -129,3 +129,17 @@ struct `Wet Tests` {
         #expect(grain(Threefry.Key(seed: 2)) == grain(Threefry.Key(seed: 5)))
     }
 }
+
+extension `Wet Tests` {
+    @Test
+    func `a drop with no start never spreads, and the tide rises and falls with what spreads and sinks`() {
+        let never = Watercolor.Wet.Drop(Picture.Plane.Point<2>([0, 0]), rx: 1, ry: 1, start: nil, span: 1)
+        #expect(Watercolor.Wet([never], seed: Threefry.Key(seed: 1), clock: 5).spread(never) == 0)
+        let drop = Watercolor.Wet.Drop(Picture.Plane.Point<2>([0, 0]), rx: 1, ry: 1, start: 0, span: 1, sink: 3, drain: 1)
+        let tides = ([-1, 0, 0.25, 0.675, 2, 3, 3.5, 4, 5] as [Rational]).map { clock in
+            Watercolor.Wet([drop], seed: Threefry.Key(seed: 1), clock: clock).tide(drop)
+        }
+        #expect(tides[0] == 0 && tides[1] == 0 && tides[2] == 1 && abs(tides[3] - 0.5) < 1e-9 && tides[4] == 0)
+        #expect(tides[5] == 0 && tides[6] == 1 && tides[7] == 0 && tides[8] == 0)
+    }
+}
