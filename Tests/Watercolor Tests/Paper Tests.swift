@@ -22,7 +22,7 @@ struct `Paper Tests` {
         var sheet = Watercolor.Sheet(seed: Threefry.Key(seed: 1), paper: paper)
         let around = [(-60.0, -60.0), (540, -60), (540, 380), (-60, 380)].map { Picture.Plane.Point<2>([$0.0, $0.1]) }
         sheet.wash(around, Picture.Color(hex: 0x336699), 0.6, offset: 0, rag: 0, pool: 0, blur: 0, sampling: .linear, blots: 0, granulate: 0)
-        var raster = Raster<Picture.Pixel>(width: Cardinal(UInt(width)), height: Cardinal(UInt(height)), repeating: Picture.Color(hex: 0xFFFFFF).pixel)
+        var raster = try Raster<Picture.Pixel>(width: Cardinal(UInt(width)), height: Cardinal(UInt(height)), repeating: Picture.Color(hex: 0xFFFFFF).pixel)
         try Picture.Renderer.cpu.render(Picture(sheet, vignette: vignette), into: &raster)
         let light = raster.pixels.map { pixel in
             let colour = Picture.Color(pixel)
