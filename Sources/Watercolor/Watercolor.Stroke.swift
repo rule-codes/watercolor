@@ -29,8 +29,7 @@ extension Watercolor.Stroke {
         var random = Threefry.Generator(key: key)
         let strokeWidth = width * 1.22
         var points = Watercolor.Contour.sample(control, sampling: sampling, closure: closure, step: 1.6)
-        if closure == .closed, points.count > 8 {
-            let start = Int(random.index(below: UInt64(points.count)))
+        if closure == .closed, points.count > 8, let start = random.index(below: UInt64(points.count)).map(Int.init) {
             let over = Swift.max(3, Int(Double(points.count) * random.value(in: 0.02...0.06)))
             var turned: [Picture.Plane.Point<2>] = []
             turned.reserveCapacity(points.count + over)
@@ -111,7 +110,7 @@ extension Watercolor.Stroke {
                 pieces.append(Piece(weight: weight, element: element, points: outline[0...]))
             }
             if weight == .ink, strokeWidth > 1.5, length > 30, random.occurs(probability: 0.5) {
-                let start = Int(random.index(below: UInt64(Swift.max(1, segment.count / 2))))
+                let start = Int(random.index(below: UInt64(Swift.max(1, segment.count / 2))) ?? 0)
                 let end = Swift.min(segment.count, start + Swift.max(8, Int(Double(segment.count) * random.value(in: 0.15...0.4))))
                 let shift = random.value(in: 1.2...2.6) * (random.occurs(probability: 0.5) ? 1 : -1)
                 let echoSource = (start..<end).map { index in

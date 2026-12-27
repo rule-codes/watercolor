@@ -42,7 +42,7 @@ extension Watercolor.Path {
         sheet.wash(outline, tint, alpha * 0.85, on: plane, offset: 3, rag: 2, pool: 1.7, sampling: .linear, blots: 6)
         var random = Threefry.Generator(key: sheet.fresh())
         for _ in (0..<3) {
-            let start = Int(random.index(below: UInt64(Swift.max(1, points.count - 20))))
+            let start = Int(random.index(below: UInt64(Swift.max(1, points.count - 20))) ?? 0)
             let end = Swift.min(points.count, start + Swift.max(12, Int(Double(points.count) * random.value(in: 0.15...0.35))))
             let half = (end - start) / 2
             let sway = random.value(in: -0.25...0.25)
