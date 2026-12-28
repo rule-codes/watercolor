@@ -38,14 +38,14 @@ extension Watercolor.Wash {
 
     static let fullest = 0.5
 
-    public var granulation: Double { granulate * Self.settling(of: tint) }
+    var granulation: Double { granulate * Self.settling(of: tint) }
 
     public static func tide(pool: Double, blur: Double) -> Double {
         guard pool > 0, blur > 0.8 else { return 0 }
         return 0.9 * pool * Swift.min(Swift.max((3 - blur) / 2, 0), 1)
     }
 
-    public var element: Picture.Element? {
+    var element: Picture.Element? {
         let key = seed
         var random = Threefry.Generator(key: key)
         let shift = Vector<2, Double>(

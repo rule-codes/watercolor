@@ -24,7 +24,7 @@ extension Watercolor {
 }
 
 extension Watercolor.Stroke {
-    public var path: Path {
+    var path: Path {
         let key = seed
         var random = Threefry.Generator(key: key)
         let strokeWidth = width * 1.22
@@ -56,7 +56,7 @@ extension Watercolor.Stroke {
         dot == nil ? pieces(along: path, shown: 1) : [spot].compactMap(\.self)
     }
 
-    public func pieces(along path: Path, shown: Double) -> [Piece] {
+    func pieces(along path: Path, shown: Double) -> [Piece] {
         let key = seed
         var random = path.random
         let (points, distances, total) = (path.points, path.distances, path.total)
@@ -141,7 +141,7 @@ extension Watercolor.Stroke {
         return pieces
     }
 
-    public var spot: Piece? {
+    var spot: Piece? {
         dot.flatMap { radius in control.first.flatMap { center in spot(at: center, radius: radius) } }
     }
 

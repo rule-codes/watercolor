@@ -159,5 +159,52 @@
                 Benchmark.consume(Picture(sheet, vignette: Self.oval))
             }
         }
+
+        struct Still: Watercolor.Question {
+            var holds: Bool { true }
+        }
+
+        struct Single: Watercolor.Composition {
+            var body: some Watercolor.Painting { Allocations.spark }
+        }
+
+        struct Noting: Watercolor.Painting, Hashable {
+            func paint(on sheet: inout Watercolor.Sheet) {
+                guard let trace = sheet.asking else { return }
+                Allocations.record("Watercolor.Trace.note(_:)", expected: 1) { Benchmark.consume(trace.note(Still())) }
+            }
+        }
+
+        @Test
+        func `a composition allocates the elements its body leaves`() {
+            var sheet = Watercolor.Sheet(seed: Self.seeded, paper: Self.card)
+            let painting = Single()
+            Self.record("Watercolor.Composition.paint(on:)", expected: 8) {
+                Benchmark.consume(painting.paint(on: &sheet))
+            }
+        }
+
+        @Test
+        func `a node allocates the elements its painting leaves`() {
+            var sheet = Watercolor.Sheet(seed: Self.seeded, paper: Self.card)
+            let node = Watercolor.Node(Self.spark)
+            Self.record("Watercolor.Node.paint(on:)", expected: 4) {
+                Benchmark.consume(node.paint(on: &sheet))
+            }
+        }
+
+        @Test
+        func `asking a sheet that keeps no trace allocates nothing`() {
+            let sheet = Watercolor.Sheet(seed: Self.seeded, paper: Self.card)
+            Self.record("Watercolor.Sheet.ask(_:)", expected: 0) {
+                Benchmark.consume(sheet.ask(Still()))
+            }
+        }
+
+        @Test
+        func `noting a question keeps it`() {
+            var sheet = Watercolor.Sheet(seed: Self.seeded, paper: Self.card)
+            sheet.reuse(Noting())
+        }
     }
 #endif
