@@ -41,3 +41,7 @@ extension Watercolor.Faded {
         return faded
     }
 }
+
+extension Watercolor.Faded: Swift.Sendable where Content: Swift.Sendable {}
+extension Watercolor.Faded: Swift.Equatable where Content: Swift.Equatable {}
+extension Watercolor.Faded: Swift.Hashable where Content: Swift.Hashable {}

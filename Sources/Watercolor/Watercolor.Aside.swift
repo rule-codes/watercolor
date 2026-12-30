@@ -34,3 +34,5 @@ extension Watercolor.Painting {
         Watercolor.Aside(self, drawn: false)
     }
 }
+
+extension Watercolor.Aside: Swift.Sendable where Content: Swift.Sendable {}

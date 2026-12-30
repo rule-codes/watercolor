@@ -56,3 +56,5 @@ extension Watercolor.Sheet {
         cuts = Self.held(cuts, from: marks.cuts, transform, nil)
     }
 }
+
+extension Watercolor.Placed: Swift.Sendable where Content: Swift.Sendable {}

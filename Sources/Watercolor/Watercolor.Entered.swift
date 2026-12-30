@@ -42,3 +42,5 @@ extension Watercolor.Painting {
         pen(Watercolor.Pen.Entry(gap: gap, speed: speed))
     }
 }
+
+extension Watercolor.Entered: Swift.Sendable where Content: Swift.Sendable {}

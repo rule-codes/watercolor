@@ -25,3 +25,7 @@ extension Watercolor.Painting {
         Watercolor.Soaked(self, wet: wet)
     }
 }
+
+extension Watercolor.Soaked: Swift.Sendable where Content: Swift.Sendable {}
+extension Watercolor.Soaked: Swift.Equatable where Content: Swift.Equatable {}
+extension Watercolor.Soaked: Swift.Hashable where Content: Swift.Hashable {}
