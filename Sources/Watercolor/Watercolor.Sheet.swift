@@ -421,7 +421,7 @@ extension Watercolor.Sheet {
     ) {
         settle()
         let marks = Watercolor.Nodes.Marks(self)
-        if let first = wet?.drops.lazy.compactMap(\.start).min() {
+        if let first = wet?.drops.lazy.compactMap({ $0.start }).min() {
             pen.at = Swift.min(pen.at, first)
         }
         let held = (self.texture, self.kept)

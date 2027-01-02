@@ -53,7 +53,7 @@ extension Watercolor.Stroke {
     }
 
     func whole(along path: Path) -> [Piece] {
-        dot == nil ? pieces(along: path, shown: 1) : [spot].compactMap(\.self)
+        dot == nil ? pieces(along: path, shown: 1) : [spot].compactMap({ $0 })
     }
 
     func pieces(along path: Path, shown: Double) -> [Piece] {

@@ -15,7 +15,7 @@ extension Watercolor.Group {
         }
 
         public static func buildBlock(_ groups: Watercolor.Group...) -> Watercolor.Group {
-            Watercolor.Group(groups.flatMap(\.parts))
+            Watercolor.Group(groups.flatMap({ $0.parts }))
         }
 
         public static func buildOptional(_ group: Watercolor.Group?) -> Watercolor.Group {
@@ -31,7 +31,7 @@ extension Watercolor.Group {
         }
 
         public static func buildArray(_ groups: [Watercolor.Group]) -> Watercolor.Group {
-            Watercolor.Group(groups.flatMap(\.parts))
+            Watercolor.Group(groups.flatMap({ $0.parts }))
         }
 
         public static func buildLimitedAvailability(_ group: Watercolor.Group) -> Watercolor.Group {
