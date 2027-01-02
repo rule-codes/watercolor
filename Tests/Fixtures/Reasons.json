@@ -1,24 +1,17 @@
 [
   {
-    "place": "Sources/Watercolor/Int.swift portion conversion",
-    "digest": "91a8b84e083b4f32-a7b0ddfbcf1f794a",
-    "claim": "safe",
-    "reason": "The two guards above the conversion leave unless part is at least 1 and below Double(self); no NaN passes them. Double(self) of an Int is at most 2 to the power 63, so part is below it, and every number from 1 to below that fits an Int.",
-    "writer": 9780
-  },
-  {
     "place": "Sources/Watercolor/Watercolor.Sheet.swift close unseen",
-    "digest": "376ff7842db527fd-a39f617a23d74357",
+    "digest": "376ff7842db527fd-d4984062dcde0d3f",
     "claim": "safe",
     "reason": "replaceSubrange stops for a range outside the list. The range is held.indices, and held is the slice list.dropFirst(...).prefix(...) of the same list, made at the top of close; list is not written between that line and this one, so its indices are places of list.",
-    "writer": 9780
+    "writer": 11726
   },
   {
     "place": "Sources/Watercolor/Watercolor.Sheet.swift insert index",
-    "digest": "3c9031b20e8f0c7b-a6e53d50e1ffc145",
+    "digest": "3ae4b52aa0b52c01-e94d0f72d7d87aa0",
     "claim": "safe",
     "reason": "insert(_:at:) takes every place from 0 to the count. The same line holds the place within 0 and list.count: Swift.min keeps it at most the count, and Swift.max at least 0, which the count never is below.",
-    "writer": 9780
+    "writer": 11726
   },
   {
     "place": "Sources/Watercolor/Watercolor.Sheet.swift Watercolor.Sheet.reuse comparison",
