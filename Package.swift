@@ -5,7 +5,8 @@ let package = Package(
     name: "watercolor",
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [
-        .library(name: "Watercolor", targets: ["Watercolor"])
+        .library(name: "Watercolor", targets: ["Watercolor"]),
+        .library(name: "Watercolor Test Support", targets: ["Watercolor Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -40,10 +41,17 @@ let package = Package(
                 .product(name: "Product Macro", package: "product"),
             ]
         ),
+        .target(
+            name: "Watercolor Test Support",
+            dependencies: [
+                .target(name: "Watercolor")
+            ]
+        ),
         .testTarget(
             name: "Watercolor Tests",
             dependencies: [
                 .target(name: "Watercolor"),
+                .target(name: "Watercolor Test Support"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Picture", package: "picture"),
                 .product(name: "Picture CPU", package: "picture"),
